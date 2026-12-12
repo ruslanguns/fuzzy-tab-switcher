@@ -64,7 +64,7 @@ export function App() {
     }
   }, [])
 
-  const { history, recordAccess } = useHistory()
+  const history = useHistory()
   const { theme, toggleTheme } = useTheme()
 
   const { filteredResults, isLoading, failed, currentWindowId } = useTabs(
@@ -77,11 +77,10 @@ export function App() {
     const { tab } = item
 
     try {
-      await recordAccess(tab.id)
+      await browser.tabs.update(tab.id, { active: true })
       if (tab.windowId !== currentWindowId.value) {
         await browser.windows.update(tab.windowId, { focused: true })
       }
-      await browser.tabs.update(tab.id, { active: true })
       window.close()
     } catch {
       switchFailed.value = true

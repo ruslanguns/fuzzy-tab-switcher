@@ -3,6 +3,21 @@ import { resolve } from 'node:path'
 import axe from 'axe-core'
 import { chromium } from 'playwright'
 
+async function assertHistory(worker, windowId, current, previous) {
+  const deadline = Date.now() + 3000
+  let pair
+  do {
+    pair = await worker.evaluate(async (id) => {
+      const { fts_tab_toggle } =
+        await chrome.storage.local.get('fts_tab_toggle')
+      return fts_tab_toggle?.[id]
+    }, windowId)
+    if (pair?.current === current && pair.previous === previous) return
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  } while (Date.now() < deadline)
+  assert.deepEqual(pair, { current, previous })
+}
+
 const extension = resolve('dist/chrome')
 
 for (const locale of ['en', 'es']) {
@@ -39,6 +54,17 @@ for (const locale of ['en', 'es']) {
       const tab = await context.newPage()
       await tab.goto(`https://${name}.test/`)
     }
+    const [windowId, first, second, third] = await worker.evaluate(async () => {
+      const tabs = await chrome.tabs.query({ url: 'https://*.test/*' })
+      for (const tab of tabs) await chrome.tabs.update(tab.id, { active: true })
+      return [tabs[0].windowId, ...tabs.map((tab) => tab.id)]
+    })
+    await assertHistory(worker, windowId, third, second)
+    await worker.evaluate(
+      (id) => chrome.tabs.update(id, { active: true }),
+      first,
+    )
+    await assertHistory(worker, windowId, first, third)
     const page = await context.newPage()
     page.on('pageerror', (error) => console.error(error))
     await page.goto(popupUrl)
