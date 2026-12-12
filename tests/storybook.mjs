@@ -30,8 +30,9 @@ try {
   })
   const story = async (id, globals = '') => {
     assert.equal(entries[id]?.type, 'story', id)
+    // Playwright runs axe explicitly. Avoid a concurrent scan by the addon.
     await page.goto(
-      `${base}iframe.html?viewMode=story&id=${id}&globals=${globals}`,
+      `${base}iframe.html?viewMode=story&id=${id}&globals=a11y.manual:!true;${globals}`,
     )
     await page.locator('#storybook-root .specimen > *').first().waitFor()
     assert.deepEqual(errors, [])
@@ -66,7 +67,7 @@ try {
   await page.getByText('Simulación · Abrir https://docs.test/').waitFor()
   await page.getByRole('button', { name: 'Configuración' }).click()
   await page.locator('input[name=showIcons]').uncheck()
-  await page.locator('select[name=language]').selectOption('en')
+  await page.locator('input[name=language][value=en] + span').click()
   await page.getByRole('button', { name: 'Back to search' }).press('Escape')
   const search = page.getByRole('combobox', { name: 'Search open tabs' })
   await search.fill('docs')
@@ -75,6 +76,28 @@ try {
   await story('screens-switcher--retry')
   await page.getByRole('button', { name: 'Retry' }).click()
   await search.waitFor()
+
+  await story('screens-settings--keyboard', 'theme:dark;language:es')
+  await page.locator('button[name=quickSwitch]').click()
+  const key = page.locator('input[name=shortcutKey]')
+  await key.press('Escape')
+  await page.locator('button[name=quickSwitch][aria-expanded=false]').waitFor()
+  await page.locator('button[name=quickSwitch]').click()
+  await page.locator('input[name=modifier][value=Command] + span').click()
+  await key.fill('k')
+  await key.press('Enter')
+  await page.getByText('La otra acción ya usa este atajo.').waitFor()
+  await key.fill('!')
+  await key.press('Enter')
+  await page.getByText(/Introduce una letra/).waitFor()
+  await key.fill('j')
+  await page.evaluate(axe.source)
+  await checkAccessibility(page, '#storybook-root')
+  await capture('keyboard-editor')
+  await key.press('Enter')
+  await page.getByText(/Vista previa actualizada/).waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('footer kbd').getByText('J', { exact: true }).waitFor()
 
   await page.setViewportSize({ width: 1320, height: 960 })
   await page.goto(base)

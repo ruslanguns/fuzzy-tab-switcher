@@ -2,7 +2,13 @@
 @import "./tokens.css";
 
 @layer base {
-  /* Scrollbar Styling */
+  @supports (scrollbar-color: auto) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--muted-foreground) / 0.6) transparent;
+    }
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;

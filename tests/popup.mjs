@@ -287,6 +287,12 @@ async function checkSettings(page, locale) {
   await back.waitFor()
   await page.waitForFunction(() => document.activeElement?.tagName === 'BUTTON')
   await screen('appearance')
+  assert.equal(await page.locator('main select').count(), 0)
+  const system = page.locator('input[name=theme][value=system]')
+  await system.press('ArrowRight')
+  assert.ok(await page.locator('input[name=theme][value=light]').isChecked())
+  await page.keyboard.press('ArrowLeft')
+  assert.ok(await system.isChecked())
   await page.setViewportSize({ width: 320, height: 480 })
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%'
@@ -305,12 +311,14 @@ async function checkSettings(page, locale) {
   await page.waitForFunction(() =>
     document.documentElement.classList.contains('light'),
   )
-  await page.locator('select[name=language]').selectOption(es ? 'en' : 'es')
+  await page
+    .locator(`input[name=language][value=${es ? 'en' : 'es'}] + span`)
+    .click()
   await page.waitForFunction(
     (lang) => document.documentElement.lang === lang,
     es ? 'en' : 'es',
   )
-  await page.locator('select[name=language]').selectOption('auto')
+  await page.locator('input[name=language][value=auto] + span').click()
   await page.locator('input[name=compact]').check()
   if (process.env.FTS_SCREENSHOTS) {
     await back.click()

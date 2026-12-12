@@ -10,7 +10,7 @@
     "build": "npm run build:chrome",
     "build:chrome": "TARGET=chrome vite build && node scripts/build-manifest.js chrome",
     "build:firefox": "TARGET=firefox vite build && node scripts/build-manifest.js firefox",
-    "build:safari": "TARGET=safari vite build && node scripts/build-manifest.js safari",
+    "build:safari": "TARGET=safari node scripts/build-safari.mjs && node scripts/build-manifest.js safari",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "preview": "vite preview",
@@ -27,7 +27,9 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build --quiet",
-    "test:storybook": "npm run build:storybook && node tests/storybook.mjs"
+    "test:storybook": "npm run build:storybook && node tests/storybook.mjs",
+    "test:firefox": "npm run build:firefox && node tests/browsers.mjs firefox",
+    "test:safari": "npm run build:safari && node tests/safari-worker.mjs && node tests/browsers.mjs safari"
   },
   "dependencies": {
     "@preact/signals": "2.8.1",
@@ -49,6 +51,7 @@
     "playwright": "1.66.0",
     "prettier": "3.8.1",
     "prettier-plugin-tailwindcss": "0.7.2",
+    "selenium-webdriver": "4.46.0",
     "storybook": "11.0.5",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",

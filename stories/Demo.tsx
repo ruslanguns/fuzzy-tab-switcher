@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo } from 'preact/hooks'
 import { applyAppearance } from '../src/appearance'
 import { Popup } from '../src/components/popup/Popup'
 import { defaults, type Preferences } from '../src/core/preferences'
+import { parseShortcut } from '../src/core/shortcuts'
 import { filterTabs, findTabs } from '../src/core/tabList'
 import { shortcuts, tabs } from './fixtures'
 
@@ -77,9 +78,16 @@ function Demo({
         onRetry={() => {
           failed.value = false
         }}
-        onManageShortcuts={async () =>
-          mac ? 'safariShortcuts' : 'chromiumShortcuts'
-        }
+        shortcutControls={{
+          mac,
+          demo: true,
+          save: async (name, shortcut) => {
+            bindings.value = {
+              ...bindings.value,
+              [name]: parseShortcut(shortcut, mac),
+            }
+          },
+        }}
         initialPage={page}
       />
       {feedback.value && (

@@ -89,7 +89,7 @@
     "message": "Unavailable"
   },
   "chromiumShortcuts": {
-    "message": "Open the extensions manager and select Keyboard shortcuts. Choose a free shortcut for Fuzzy Tab Switcher."
+    "message": "Go to chrome://extensions/shortcuts and find Fuzzy Tab Switcher."
   },
   "firefoxShortcuts": {
     "message": "Open about:addons, select the gear icon and choose Manage Extension Shortcuts."
@@ -220,6 +220,42 @@
     "message": "Unable to load settings."
   },
   "keyboardHelp": {
-    "message": "If a shortcut is in use, choose a different combination in your browser and reopen the switcher."
+    "message": "Chrome manages these two shortcuts. Open its shortcut editor and find Fuzzy Tab Switcher."
+  },
+  "shortcutHelp": {
+    "message": "Edit a shortcut here or open the browser editor for more key combinations."
+  },
+  "shortcutDemo": {
+    "message": "Demo · Try either shortcut here. Only this preview changes."
+  },
+  "editShortcut": {
+    "message": "Edit"
+  },
+  "shortcutModifier": {
+    "message": "Modifier"
+  },
+  "shortcutKey": {
+    "message": "Letter or digit"
+  },
+  "saveShortcut": {
+    "message": "Save shortcut"
+  },
+  "tryShortcut": {
+    "message": "Try shortcut"
+  },
+  "shortcutPreview": {
+    "message": "Preview updated. Go back to search to see the new keys."
+  },
+  "shortcutSaved": {
+    "message": "Shortcut saved in the browser."
+  },
+  "shortcutInvalid": {
+    "message": "Enter one letter A–Z or a digit 0–9."
+  },
+  "shortcutDuplicate": {
+    "message": "The other action already uses this shortcut."
+  },
+  "shortcutFailed": {
+    "message": "The browser could not confirm this shortcut. Try another combination."
   }
 }

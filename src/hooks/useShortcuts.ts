@@ -1,24 +1,47 @@
 import { useSignal } from '@preact/signals'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useRef } from 'preact/hooks'
 import browser from 'webextension-polyfill'
-import { readShortcuts } from '../core/shortcuts'
+import { CMD_QUICK_SWITCH } from '../constants'
+import {
+  type BindingName,
+  type Bindings,
+  parseShortcut,
+  readShortcuts,
+  sameShortcut,
+} from '../core/shortcuts'
+
+export async function updateShortcut(
+  name: BindingName,
+  shortcut: string,
+  mac: boolean,
+) {
+  const command = name === 'toggle' ? '_execute_action' : CMD_QUICK_SWITCH
+  await browser.commands.update({ name: command, shortcut })
+  const bindings = readShortcuts(await browser.commands.getAll(), mac)
+  if (!sameShortcut(bindings[name], parseShortcut(shortcut, mac)))
+    throw new Error('Unconfirmed shortcut')
+  return bindings
+}
 
 export function useShortcuts() {
-  const shortcuts = useSignal<ReturnType<typeof readShortcuts>>({
+  const shortcuts = useSignal<Bindings>({
     toggle: undefined,
     quickSwitch: undefined,
   })
+  const mac = useSignal(false)
+  const revision = useRef(0)
   useEffect(() => {
-    let revision = 0
     const platform = browser.runtime.getPlatformInfo?.().catch(() => undefined)
     const refresh = async () => {
-      const request = ++revision
+      const request = ++revision.current
       const [commands, info] = await Promise.all([
         browser.commands?.getAll?.().catch(() => []),
         platform,
       ])
-      if (request === revision)
-        shortcuts.value = readShortcuts(commands ?? [], info?.os === 'mac')
+      if (request === revision.current) {
+        mac.value = info?.os === 'mac'
+        shortcuts.value = readShortcuts(commands ?? [], mac.value)
+      }
     }
     const changes = browser.commands?.onChanged
     changes?.addListener(refresh)
@@ -29,13 +52,29 @@ export function useShortcuts() {
     window.addEventListener('focus', refresh)
     refresh()
     return () => {
-      revision++
+      revision.current++
       changes?.removeListener(refresh)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('focus', refresh)
     }
   }, [])
-  return shortcuts
+  const save = async (name: BindingName, shortcut: string) => {
+    const bindings = await updateShortcut(name, shortcut, mac.value)
+    revision.current++
+    shortcuts.value = bindings
+  }
+  const safari = browser.runtime.getURL('').startsWith('safari-web-extension:')
+  return {
+    shortcuts,
+    shortcutControls: {
+      mac: mac.value,
+      save: typeof browser.commands?.update === 'function' ? save : undefined,
+      manage:
+        safari && !browser.commands?.openShortcutSettings
+          ? undefined
+          : openShortcutSettings,
+    },
+  }
 }
 
 export async function openShortcutSettings() {

@@ -16,7 +16,34 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
-      - run: npm run build:firefox
+      - run: npm run test:firefox
       - run: npm run lint:firefox
-      - run: npm run build:safari
       - run: npm run test:storybook
+
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6.3.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: sudo /usr/bin/safaridriver --enable
+      - run: npm run test:safari
+      - name: Build unsigned Safari app and extension
+        run: |
+          tool=safari-web-extension-packager
+          if ! xcrun --find "$tool" >/dev/null 2>&1; then
+            tool=safari-web-extension-converter
+          fi
+          xcrun "$tool" "$PWD/dist/safari" --project-location "$RUNNER_TEMP/fts" \
+            --app-name FuzzyTabSwitcher --bundle-identifier dev.ruso.FuzzyTabSwitcher \
+            --macos-only --swift --copy-resources --no-open --no-prompt
+          project=$(find "$RUNNER_TEMP/fts" -name '*.xcodeproj' -print -quit)
+          # The generated Swift tests use concurrency but default to macOS 10.14.
+          xcodebuild -project "$project" -alltargets -configuration Debug \
+            MACOSX_DEPLOYMENT_TARGET=10.15 CODE_SIGNING_ALLOWED=NO build
