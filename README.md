@@ -33,7 +33,7 @@ Press <kbd>Alt</kbd>+<kbd>K</kbd>, type a few letters, hit <kbd>Enter</kbd>. Wor
 | :------------------------------------------ | :----------------------------- |
 | <kbd>Alt</kbd>+<kbd>K</kbd>                 | Open / close the switcher      |
 | <kbd>Alt</kbd>+<kbd>Q</kbd>                 | Switch to the previous tab     |
-| <kbd>↑</kbd> <kbd>↓</kbd> · <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move the selection |
+| <kbd>↑</kbd> <kbd>↓</kbd> · <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move the selection. Tab leaves the list at either end |
 | <kbd>Enter</kbd>                            | Go to the selected tab         |
 | <kbd>Esc</kbd>                              | Close                          |
 
@@ -49,12 +49,12 @@ Download the zip for your browser from the [latest release](https://github.com/r
 
 ## Development
 
-Requires Node.js 18+.
+Use Node.js 24 and npm.
 
 ```bash
 git clone https://github.com/ruslanguns/fuzzy-tab-switcher.git
 cd fuzzy-tab-switcher
-npm install
+npm ci
 npm run build:chrome   # or build:firefox / build:safari → dist/<browser>
 ```
 
@@ -63,6 +63,12 @@ npm run build:chrome   # or build:firefox / build:safari → dist/<browser>
 | `npm run build:<browser>`    | Build into `dist/<browser>`              |
 | `npm run package:<browser>`  | Build and zip for distribution           |
 | `npm run lint` / `lint:fix`  | Lint and format with Biome               |
+
+Run `npm run check` for Biome, strict TypeScript checks on migrated modules and Vitest. Run `npm run bench` to measure search time on synthetic tab sets without rendering.
+
+For the Chromium keyboard and accessibility checks, run `npx playwright install chromium` once, then `npm run test:browser`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium binary. The tests open the built popup page in an isolated profile, exercise English and Spanish in both themes and run axe. They do not cover native extension shortcuts or screen readers.
+
+The browser selects translations from `public/_locales` with English as the fallback. Keep message keys and placeholders in sync when adding text.
 
 Built with [Preact](https://preactjs.com) + Signals, [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev).
 

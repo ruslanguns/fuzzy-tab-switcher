@@ -19,7 +19,12 @@
     "package:safari": "npm run build:safari && node scripts/package.js safari",
     "release": "npm run package:chrome && npm run package:firefox && npm run package:safari",
     "lint:firefox": "addons-linter dist/firefox",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "bench": "node --experimental-strip-types scripts/benchmark.mjs",
+    "test:browser": "npm run build:chrome && node tests/popup.mjs",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
     "@preact/signals": "2.8.1",
@@ -30,12 +35,18 @@
     "@biomejs/biome": "2.4.6",
     "@preact/preset-vite": "2.10.3",
     "@tailwindcss/vite": "4.2.1",
+    "@types/node": "24.19.5",
+    "@types/webextension-polyfill": "0.12.6",
     "addons-linter": "9.9.1",
+    "axe-core": "4.14.1",
     "husky": "9.1.7",
+    "playwright": "1.66.0",
     "prettier": "3.8.1",
     "prettier-plugin-tailwindcss": "0.7.2",
     "tailwindcss": "4.2.1",
-    "vite": "7.3.1"
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "4.1.12"
   },
   "overrides": {
     "rollup": "4.59.0"

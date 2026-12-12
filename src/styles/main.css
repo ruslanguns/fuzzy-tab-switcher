@@ -13,7 +13,7 @@
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 240 4% 37%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
@@ -22,7 +22,7 @@
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
     --selection: 204 94% 94%;
-    --match: 204 100% 40%; /* Dark blue for text highlight in light mode */
+    --match: 204 100% 32%; /* Dark blue for text highlight in light mode */
   }
 
   @media (prefers-color-scheme: dark) {
@@ -38,7 +38,7 @@
       --secondary: 240 4% 20%;
       --secondary-foreground: 0 0% 98%;
       --muted: 240 4% 20%;
-      --muted-foreground: 240 5% 65%;
+      --muted-foreground: 240 5% 78%;
       --accent: 240 4% 20%;
       --accent-foreground: 0 0% 98%;
       --destructive: 0 62.8% 30.6%;
@@ -47,7 +47,7 @@
       --input: 240 4% 20%;
       --ring: 240 4.9% 83.9%;
       --selection: 204 86% 24%;
-      --match: 204 100% 70%;
+      --match: 204 100% 80%;
     }
   }
 
@@ -64,7 +64,7 @@
     --secondary: 240 4% 20%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 4% 20%;
-    --muted-foreground: 240 5% 65%;
+    --muted-foreground: 240 5% 78%;
     --accent: 240 4% 20%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
@@ -73,7 +73,7 @@
     --input: 240 4% 20%;
     --ring: 240 4.9% 83.9%;
     --selection: 204 86% 24%;
-    --match: 204 100% 70%;
+    --match: 204 100% 80%;
   }
 
   /* Manual Light Mode Override */
@@ -89,7 +89,7 @@
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 240 4% 37%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
@@ -98,7 +98,7 @@
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
     --selection: 204 94% 94%;
-    --match: 204 100% 40%;
+    --match: 204 100% 32%;
   }
 
   /* Scrollbar Styling */
@@ -143,4 +143,21 @@
   --color-ring: hsl(var(--ring));
   --color-selection: hsl(var(--selection));
   --color-match: hsl(var(--match));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  [role="combobox"]:focus {
+    outline: 2px solid Highlight;
+  }
 }

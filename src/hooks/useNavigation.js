@@ -1,47 +1,46 @@
-import { useSignal, useSignalEffect } from '@preact/signals'
+import { useComputed, useSignal } from '@preact/signals'
 
 export function useNavigation(resultsSignal, onSelect) {
-  const selectedIndex = useSignal(0)
-
-  useSignalEffect(() => {
-    if (
-      resultsSignal.value.length > 0 &&
-      selectedIndex.value >= resultsSignal.value.length
-    ) {
-      selectedIndex.value = 0
-    }
+  const selectedId = useSignal(null)
+  const selectedIndex = useComputed(() => {
+    const id = selectedId.value
+    if (id === null) return 0
+    return Math.max(
+      0,
+      resultsSignal.value.findIndex((result) => result.tab.id === id),
+    )
   })
+  const selectIndex = (index) => {
+    selectedId.value = resultsSignal.value[index]?.tab.id ?? null
+  }
+  const resetSelection = () => {
+    selectedId.value = null
+  }
 
-  const handleKeyDown = (e) => {
-    const len = resultsSignal.value.length
-    if (len === 0) return
-
-    switch (e.key) {
+  const handleKeyDown = (event) => {
+    const results = resultsSignal.value
+    if (!results.length) return
+    const index = selectedIndex.value
+    const last = results.length - 1
+    switch (event.key) {
       case 'ArrowDown':
-        e.preventDefault()
-        selectedIndex.value = (selectedIndex.value + 1) % len
+        selectIndex(index === last ? 0 : index + 1)
         break
       case 'ArrowUp':
-        e.preventDefault()
-        selectedIndex.value = (selectedIndex.value - 1 + len) % len
+        selectIndex(index === 0 ? last : index - 1)
         break
       case 'Tab':
-        e.preventDefault()
-        if (e.shiftKey) {
-          selectedIndex.value = (selectedIndex.value - 1 + len) % len
-        } else {
-          selectedIndex.value = (selectedIndex.value + 1) % len
-        }
+        if (event.shiftKey ? index === 0 : index === last) return
+        selectIndex(index + (event.shiftKey ? -1 : 1))
         break
       case 'Enter':
-        e.preventDefault()
-        onSelect(resultsSignal.value[selectedIndex.value])
+        onSelect(results[index])
         break
+      default:
+        return
     }
+    event.preventDefault()
   }
 
-  return {
-    selectedIndex,
-    handleKeyDown,
-  }
+  return { selectedIndex, selectIndex, resetSelection, handleKeyDown }
 }
