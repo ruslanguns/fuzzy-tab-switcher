@@ -93,6 +93,12 @@ export function matchesShortcut(
   )
     return false
   if (event.key.toLowerCase() === key.toLowerCase()) return true
+  if (
+    event.shiftKey &&
+    ((/^[0-9]$/.test(key) && event.code === `Digit${key}`) ||
+      (key === '.' && event.code === 'Period'))
+  )
+    return true
   // Option can produce a symbol instead of a letter on macOS.
   return (
     shortcut.isMac &&

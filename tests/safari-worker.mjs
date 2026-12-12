@@ -59,3 +59,12 @@ assert.equal(switched, 11)
 console.log(
   'Safari classic worker registered and switched back to the previous tab',
 )
+
+const beforePrivate = JSON.stringify(data)
+browser.tabs.get = async (id) => ({ id, windowId: 2, incognito: true })
+browser.windows.getLastFocused = async () => ({ id: 2, incognito: true })
+await activate({ windowId: 2, tabId: 33 })
+await activate({ windowId: 2, tabId: 44 })
+await command('quick-switch')
+assert.equal(switched, 33)
+assert.equal(JSON.stringify(data), beforePrivate)
