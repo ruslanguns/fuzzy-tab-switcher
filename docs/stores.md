@@ -30,7 +30,7 @@ If Chrome already received the ZIP, check **Package → Draft** and save any req
 
 Update [listing.json](../store/listing.json) with each version. Keep both languages, notes, captions and permission explanations together. After a UI change, run `npm run build:chrome` and `node scripts/store-screenshots.mjs` with Playwright Chromium installed. Review both sets of images before committing.
 
-Run `bash scripts/distribute.sh listing 1.2.0` after building Chrome. The release job checks the same inputs and prints the localized Chrome dashboard fields with links to the screenshots. Apply changes in **Store listing** and **Privacy** before requesting review. A confirmed draft needs no new upload.
+Run `bash scripts/distribute.sh listing 1.2.0` after building Chrome. Open `dist/Ficha.html` in a browser to copy the combined or individual descriptions and save each PNG. Plain text is available in `dist/EN-ES.txt`, `dist/en.txt` and `dist/es.txt`. The release job checks the same inputs and prints the localized Chrome dashboard fields with links to the screenshots. Apply changes in **Store listing** and **Privacy** before requesting review. A confirmed draft needs no new upload.
 
 Firefox submission syncs both translations and fills missing gallery entries. Review any existing images manually before replacing them. Safari uses the same copy with Mac-specific instructions and renders the app icon from the packaged logo. Supply native Mac screenshots separately in App Store Connect.
 
