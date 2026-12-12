@@ -4,3 +4,4 @@ dist/
 *.log
 *.zip
 output/playwright/
+storybook-static/

@@ -6,12 +6,16 @@ import type { usePreferences } from '../../hooks/usePreferences'
 import { t } from '../../i18n'
 import { ShortcutEditor } from './CommandHelp'
 import { DomainRules } from './DomainRules'
+import { BackIcon } from './Icons'
+import { SettingToggle } from './SettingToggle'
 
 type SettingsProps = {
   preferences: Preferences
   change: (patch: Partial<Preferences>) => void
   shortcuts: ReturnType<typeof readShortcuts>
   status: ReturnType<typeof usePreferences>['status']['value']
+  initialPage?: (typeof pages)[number]
+  onManageShortcuts: () => Promise<string | null>
   onBack: () => void
 }
 
@@ -30,9 +34,11 @@ export function Settings({
   change,
   shortcuts,
   status,
+  initialPage = 'appearance',
+  onManageShortcuts,
   onBack,
 }: SettingsProps) {
-  const page = useSignal<(typeof pages)[number]>('appearance')
+  const page = useSignal(initialPage)
   const confirming = useSignal(false)
   const back = useRef<HTMLButtonElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -45,19 +51,13 @@ export function Settings({
     if (confirming.value) cancel.current?.focus()
   }, [confirming.value])
   const toggle = (key: Toggle) => (
-    <label
+    <SettingToggle
       key={key}
-      class='flex min-h-10 cursor-pointer items-center justify-between gap-3 py-1.5'
-    >
-      {t(key)}
-      <input
-        type='checkbox'
-        name={key}
-        checked={preferences[key]}
-        onChange={(event) => change({ [key]: event.currentTarget.checked })}
-        class='setting-switch'
-      />
-    </label>
+      name={key}
+      label={t(key)}
+      checked={preferences[key]}
+      onChange={(checked) => change({ [key]: checked })}
+    />
   )
   const select = <K extends 'language' | 'scope' | 'order'>(
     key: K,
@@ -110,19 +110,7 @@ export function Settings({
           onClick={onBack}
           class='grid size-8 place-items-center rounded-md hover:bg-muted'
         >
-          <svg
-            aria-hidden='true'
-            width='18'
-            height='18'
-            viewBox='0 0 24 24'
-            fill='none'
-            stroke='currentColor'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          >
-            <path d='M19 12H5m7-7-7 7 7 7' />
-          </svg>
+          <BackIcon />
         </button>
         <h1 class='text-base font-semibold'>{t('settings')}</h1>
         <output class='ms-auto text-xs text-muted-foreground'>
@@ -199,7 +187,10 @@ export function Settings({
         {page.value === 'keyboard' && (
           <>
             <div class='border-b border-border py-4'>
-              <ShortcutEditor shortcuts={shortcuts} />
+              <ShortcutEditor
+                shortcuts={shortcuts}
+                onManageShortcuts={onManageShortcuts}
+              />
             </div>
             {toggle('tabNavigation')}
             <p class='text-xs leading-relaxed text-muted-foreground'>

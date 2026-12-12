@@ -19,3 +19,4 @@ jobs:
       - run: npm run build:firefox
       - run: npm run lint:firefox
       - run: npm run build:safari
+      - run: npm run test:storybook

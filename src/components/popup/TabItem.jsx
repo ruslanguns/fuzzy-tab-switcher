@@ -1,6 +1,7 @@
 import { useSignal } from '@preact/signals'
 import { forwardRef } from 'preact/compat'
 import { t } from '../../i18n'
+import { AudioIcon, EnterIcon } from './Icons'
 
 const HighlightedText = ({ text, matches }) => {
   if (!matches || matches.length === 0) return <span>{text}</span>
@@ -34,7 +35,7 @@ const iconColors = [
   'bg-fuchsia-100 text-fuchsia-900',
 ]
 
-function SiteIcon({ src, host, compact }) {
+export function SiteIcon({ src, host, compact }) {
   const failed = useSignal('')
   const name = host.replace(/^www\./, '') || host
   const color =
@@ -98,7 +99,7 @@ export const TabItem = forwardRef(
             />
             {preferences.showIndicators && tab.audible && (
               <>
-                <span aria-hidden='true'> 🔊</span>
+                <AudioIcon />
                 <span class='sr-only'>{t('audible')}</span>
               </>
             )}
@@ -122,19 +123,7 @@ export const TabItem = forwardRef(
           >
             {t('select')}
             <kbd class='rounded-md border border-match/25 bg-background/50 px-1.5 py-1'>
-              <svg
-                aria-hidden='true'
-                width='13'
-                height='13'
-                viewBox='0 0 16 16'
-                fill='none'
-                stroke='currentColor'
-                strokeWidth='1.6'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-              >
-                <path d='M13 3v5a2 2 0 0 1-2 2H3m3-3-3 3 3 3' />
-              </svg>
+              <EnterIcon />
             </kbd>
           </span>
         )}

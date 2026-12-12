@@ -28,6 +28,8 @@
   "files": {
     "includes": [
       "src/**/*.{js,jsx,ts,tsx}",
+      ".storybook/**/*.{ts,tsx}",
+      "stories/**/*.{ts,tsx}",
       "scripts/*.{js,mjs}",
       "tests/*.{ts,mjs}",
       "*.json",

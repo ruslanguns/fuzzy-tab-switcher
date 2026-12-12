@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { t } from '../../i18n'
+import { SearchIcon } from './Icons'
 
 export function Search({ value, onInput, onKeyDown, activeId, count }) {
   const input = useRef(null)
@@ -9,19 +10,7 @@ export function Search({ value, onInput, onKeyDown, activeId, count }) {
 
   return (
     <div class='@container flex shrink-0 items-center gap-3 border-b border-border px-4 text-muted-foreground focus-within:border-match focus-within:text-match'>
-      <svg
-        aria-hidden='true'
-        width='20'
-        height='20'
-        viewBox='0 0 24 24'
-        fill='none'
-        stroke='currentColor'
-        strokeWidth='2'
-        strokeLinecap='round'
-      >
-        <circle cx='11' cy='11' r='8' />
-        <path d='m21 21-4.3-4.3' />
-      </svg>
+      <SearchIcon />
       <input
         ref={input}
         type='text'
