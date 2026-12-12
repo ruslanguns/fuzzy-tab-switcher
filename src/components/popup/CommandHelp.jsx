@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals'
-import { openShortcutSettings } from '../../hooks/useShortcuts'
 import { t } from '../../i18n'
+import { SettingsIcon } from './Icons'
 
 export function Shortcut({ shortcut, label }) {
   return (
@@ -31,7 +31,7 @@ export function Shortcut({ shortcut, label }) {
   )
 }
 
-export function ShortcutEditor({ shortcuts }) {
+export function ShortcutEditor({ shortcuts, onManageShortcuts }) {
   const hint = useSignal(null)
   return (
     <div class='space-y-4'>
@@ -46,7 +46,7 @@ export function ShortcutEditor({ shortcuts }) {
         type='button'
         class='rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground'
         onClick={async () => {
-          hint.value = await openShortcutSettings()
+          hint.value = await onManageShortcuts()
         }}
       >
         {t('manageShortcuts')}
@@ -74,22 +74,7 @@ export function CommandHelp({ shortcuts, onSettings, showShortcuts }) {
         class='flex min-h-7 items-center gap-1.5 rounded-md px-1 font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
         onClick={onSettings}
       >
-        <svg
-          aria-hidden='true'
-          width='15'
-          height='15'
-          viewBox='0 0 24 24'
-          stroke='currentColor'
-          strokeWidth='1.8'
-          fill='none'
-          strokeLinejoin='round'
-        >
-          <path
-            d='M9.5 3 10 1h4l.5 2 2.4 1.4 2-.6 2 3.5-1.5 1.5v3L21 14l-2 3.5-2-.5-2.5 1.5L14 21h-4l-.5-2.5L7 17l-2 .5L3 14l1.5-2.2v-3L3 7.3l2-3.5 2 .6Z'
-            transform='translate(0 1)'
-          />
-          <circle cx='12' cy='12' r='3.3' />
-        </svg>
+        <SettingsIcon />
         {t('settings')}
       </button>
     </footer>

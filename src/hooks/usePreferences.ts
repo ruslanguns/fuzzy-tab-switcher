@@ -1,12 +1,12 @@
 import { useSignal, useSignalEffect } from '@preact/signals'
 import { useEffect, useRef } from 'preact/hooks'
 import browser from 'webextension-polyfill'
+import { applyAppearance } from '../appearance'
 import {
   defaults,
   loadPreferences,
   type Preferences,
 } from '../core/preferences'
-import { language, t } from '../i18n'
 
 export function usePreferences() {
   const preferences = useSignal(defaults)
@@ -31,26 +31,7 @@ export function usePreferences() {
     }
   }, [])
 
-  useSignalEffect(() => {
-    const { theme, language: locale } = preferences.value
-    language.value = locale
-    const root = document.documentElement
-    root.lang = t('language')
-    root.dir = t('direction')
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const sync = () => {
-      root.classList.toggle(
-        'dark',
-        theme === 'dark' || (theme === 'system' && media.matches),
-      )
-      root.classList.toggle('light', theme === 'light')
-    }
-    sync()
-    if (theme === 'system') {
-      media.addEventListener('change', sync)
-      return () => media.removeEventListener('change', sync)
-    }
-  })
+  useSignalEffect(() => applyAppearance(preferences.value))
 
   const change = (patch: Partial<Preferences>) => {
     const next = { ...preferences.peek(), ...patch }

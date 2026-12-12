@@ -1,52 +1,58 @@
-import { useSignal } from '@preact/signals'
+import { type ReadonlySignal, type Signal, useSignal } from '@preact/signals'
+import type { ComponentProps, JSX } from 'preact'
 import { useEffect } from 'preact/hooks'
-import browser from 'webextension-polyfill'
 import { matchesShortcut } from '../../core/shortcuts'
-import { useHistory } from '../../hooks/useHistory'
 import { useNavigation } from '../../hooks/useNavigation'
-import { usePreferences } from '../../hooks/usePreferences'
-import { useShortcuts } from '../../hooks/useShortcuts'
-import { useTabs } from '../../hooks/useTabs'
+import type { usePreferences } from '../../hooks/usePreferences'
+import type { useTabs } from '../../hooks/useTabs'
 import { t } from '../../i18n'
 import { CommandHelp } from './CommandHelp'
 import { Search } from './Search'
 import { Settings } from './Settings'
 import { TabList } from './TabList'
 
-export function App() {
-  const query = useSignal('')
-  const shortcuts = useShortcuts()
+type SettingsProps = ComponentProps<typeof Settings>
+type Results = ReturnType<typeof useTabs>['filteredResults']['value']
+type PopupProps = {
+  query: Signal<string>
+  shortcuts: ReadonlySignal<SettingsProps['shortcuts']>
+  settings: ReturnType<typeof usePreferences>
+  tabs: Pick<
+    ReturnType<typeof useTabs>,
+    'filteredResults' | 'failed' | 'isLoading'
+  >
+  onActivate: (item: Results[number]) => void | Promise<void>
+  onClose: () => void
+  onRetry: () => void
+  onManageShortcuts: SettingsProps['onManageShortcuts']
+  initialPage?: SettingsProps['initialPage']
+}
+
+export function Popup({
+  query,
+  shortcuts,
+  settings: { preferences, status, change },
+  tabs: { filteredResults, isLoading, failed },
+  onActivate,
+  onClose,
+  onRetry,
+  onManageShortcuts,
+  initialPage,
+}: PopupProps) {
   const switchFailed = useSignal(false)
-  const history = useHistory()
-  const { preferences, status, change } = usePreferences()
-  const settingsOpen = useSignal(false)
-
-  const { filteredResults, isLoading, failed, currentWindowId } = useTabs(
-    query,
-    history,
-    preferences,
-  )
-
-  const switchTab = async (item) => {
-    if (!item) return
-    const { tab } = item
-
+  const switchTab = async (item: Results[number]) => {
     try {
-      await browser.tabs.update(tab.id, { active: true })
-      if (tab.windowId !== currentWindowId.value) {
-        await browser.windows.update(tab.windowId, { focused: true })
-      }
-      window.close()
+      await onActivate(item)
     } catch {
       switchFailed.value = true
     }
   }
-
+  const settingsOpen = useSignal(Boolean(initialPage))
   const { selectedIndex, selectIndex, resetSelection, handleKeyDown } =
     useNavigation(filteredResults, switchTab)
 
   useEffect(() => {
-    const close = (event) => {
+    const close = (event: KeyboardEvent) => {
       if (event.isComposing || event.defaultPrevented) return
       if (
         event.key === 'Escape' ||
@@ -55,14 +61,14 @@ export function App() {
         event.preventDefault()
         if (event.key === 'Escape' && settingsOpen.value)
           settingsOpen.value = false
-        else window.close()
+        else onClose()
       }
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [])
+  }, [onClose, shortcuts, settingsOpen])
 
-  const onKeyDown = (event) => {
+  const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Tab' && !preferences.value.tabNavigation) return
     if (!event.isComposing && !event.defaultPrevented) handleKeyDown(event)
   }
@@ -74,11 +80,7 @@ export function App() {
     return (
       <div role='alert' class='p-4'>
         {t(failed.value ? 'loadError' : 'readError')}{' '}
-        <button
-          type='button'
-          class='underline'
-          onClick={() => window.location.reload()}
-        >
+        <button type='button' class='underline' onClick={onRetry}>
           {t('retry')}
         </button>
       </div>
@@ -87,6 +89,8 @@ export function App() {
   if (settingsOpen.value)
     return (
       <Settings
+        initialPage={initialPage}
+        onManageShortcuts={onManageShortcuts}
         preferences={preferences.value}
         change={change}
         status={status.value}
@@ -104,7 +108,7 @@ export function App() {
         value={query.value}
         count={results.length}
         activeId={selected ? `tab-${selected.tab.id}` : undefined}
-        onInput={(e) => {
+        onInput={(e: JSX.TargetedInputEvent<HTMLInputElement>) => {
           resetSelection()
           switchFailed.value = false
           query.value = e.currentTarget.value
