@@ -13,6 +13,9 @@
   outline: 1px solid hsl(var(--border));
   overflow: clip;
 }
+.specimen:has(> .popup) {
+  background: transparent;
+}
 .sample {
   padding: calc(5 * var(--spacing));
   font-size: var(--text-sm);

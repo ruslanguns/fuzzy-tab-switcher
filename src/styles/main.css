@@ -40,6 +40,13 @@
     max-height: var(--popup-height);
   }
 
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    .popup {
+      background-color: hsl(var(--popup-surface) / 0.94);
+      backdrop-filter: blur(14px);
+    }
+  }
+
   .popup-search {
     @apply min-w-0 flex-1 bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground;
   }
@@ -61,7 +68,7 @@
   position: absolute;
   inset-inline: 0.75rem;
   top: 0;
-  border-top: 1px solid hsl(var(--border));
+  border-top: 1px solid hsl(var(--border) / 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {

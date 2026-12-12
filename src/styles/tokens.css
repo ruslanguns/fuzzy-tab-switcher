@@ -2,6 +2,7 @@
   :root {
     color-scheme: light;
     --background: 0 0% 100%;
+    --popup-surface: 225 40% 98%;
     --foreground: 228 25% 14%;
     --card: 0 0% 100%;
     --card-foreground: 228 25% 14%;
@@ -21,14 +22,15 @@
     --control-border: 224 15% 50%;
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
-    --selection: 224 100% 92%;
-    --selection-edge: 229 72% 48%;
+    --selection: 225 45% 94%;
+    --selection-edge: 226 26% 48%;
     --match: 234 72% 39%;
   }
 
   :root.dark {
     color-scheme: dark;
     --background: 228 17% 11%;
+    --popup-surface: 226 21% 13%;
     --foreground: 0 0% 98%;
     --card: 228 17% 11%;
     --card-foreground: 0 0% 98%;
@@ -48,8 +50,8 @@
     --control-border: 225 17% 56%;
     --input: 228 15% 19%;
     --ring: 240 4.9% 83.9%;
-    --selection: 224 50% 31%;
-    --selection-edge: 221 100% 74%;
+    --selection: 224 24% 23%;
+    --selection-edge: 222 30% 63%;
     --match: 222 100% 85%;
   }
 }
