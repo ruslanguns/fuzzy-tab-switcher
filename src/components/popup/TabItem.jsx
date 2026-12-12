@@ -98,7 +98,7 @@ export const TabItem = forwardRef(
         onMouseDown={(event) => event.preventDefault()}
         onClick={onClick}
         onMouseMove={onMouseMove}
-        class='flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start hover:bg-muted'
+        class='flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-start hover:bg-muted'
       >
         {marked && (
           <span class='text-match'>
@@ -158,7 +158,7 @@ export const TabItem = forwardRef(
             class='hidden shrink-0 items-center gap-2 text-xs font-medium text-match @min-[22rem]:flex'
           >
             {t('select')}
-            <kbd class='rounded-md border border-match/60 bg-background/70 px-1.5 py-1'>
+            <kbd class='rounded-md border border-match/15 bg-background/60 px-1.5 py-1'>
               <EnterIcon />
             </kbd>
           </span>

@@ -28,7 +28,7 @@ export function Search({
 
   return (
     <>
-      <div class='@container flex shrink-0 items-center gap-2 border-b border-border ps-3 pe-2 text-muted-foreground focus-within:border-match focus-within:text-match'>
+      <div class='popup-bar @container flex shrink-0 items-center gap-2 border-b border-border/70 ps-3 pe-2 text-muted-foreground focus-within:border-selection-edge/40 focus-within:text-match'>
         <span class='@max-[16rem]:hidden'>
           <SearchIcon />
         </span>
@@ -59,7 +59,7 @@ export function Search({
           aria-atomic='true'
           class={
             count || source
-              ? 'rounded-full bg-muted px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground @max-[20rem]:sr-only'
+              ? 'rounded-full bg-foreground/5 px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground @max-[20rem]:sr-only'
               : 'sr-only'
           }
         >

@@ -67,7 +67,7 @@ export function Palette({
   }, [])
   return (
     <main class='popup @container'>
-      <header class='flex shrink-0 items-center gap-2 border-b border-border px-3 focus-within:border-match'>
+      <header class='popup-bar flex shrink-0 items-center gap-2 border-b border-border/70 px-3 focus-within:border-selection-edge/40'>
         <button
           type='button'
           class='grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
@@ -171,7 +171,7 @@ export function Palette({
                 ref={active ? current : null}
                 aria-selected={active}
                 disabled={busy}
-                class='flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 text-start text-sm hover:bg-muted'
+                class='flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-2.5 py-1.5 text-start text-sm hover:bg-muted'
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseMove={(e) => {
                   if (e.movementX || e.movementY) select(i)
@@ -219,7 +219,7 @@ export function Palette({
       <footer
         id='palette-help'
         onPointerDown={keepSearchFocus}
-        class='flex shrink-0 flex-wrap items-center gap-3 border-t border-border bg-secondary/40 px-4 py-2.5 text-xs text-muted-foreground'
+        class='popup-bar flex shrink-0 flex-wrap items-center gap-3 border-t border-border/70 px-4 py-2.5 text-xs text-muted-foreground'
       >
         <span>
           <kbd>↑ ↓</kbd> {t('navigate')}

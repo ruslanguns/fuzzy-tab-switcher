@@ -3,56 +3,58 @@
     color-scheme: light;
     --background: 0 0% 100%;
     --popup-surface: 225 40% 98%;
-    --foreground: 228 25% 14%;
+    --foreground: 222 16% 17%;
     --card: 0 0% 100%;
     --card-foreground: 228 25% 14%;
     --popover: 0 0% 100%;
     --popover-foreground: 228 25% 14%;
     --primary: 240 5.9% 10%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
+    --secondary: 220 22% 93%;
     --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 223 19% 33%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 220 10% 37%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 224 20% 83%;
+    --border: 220 14% 86%;
     --control-border: 224 15% 50%;
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
-    --selection: 225 45% 94%;
-    --selection-edge: 226 26% 48%;
-    --match: 234 72% 39%;
+    --selection: 217 64% 89%;
+    --selection-edge: 216 46% 46%;
+    --match: 215 65% 36%;
+    --shine: 0 0% 100% / 0.75;
   }
 
   :root.dark {
     color-scheme: dark;
-    --background: 228 17% 11%;
-    --popup-surface: 226 21% 13%;
-    --foreground: 0 0% 98%;
+    --background: 225 12% 13%;
+    --popup-surface: 226 18% 13%;
+    --foreground: 220 15% 95%;
     --card: 228 17% 11%;
     --card-foreground: 0 0% 98%;
-    --popover: 228 17% 11%;
+    --popover: 225 13% 18%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
-    --secondary: 228 15% 19%;
+    --secondary: 222 12% 25%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 228 15% 19%;
-    --muted-foreground: 225 22% 81%;
+    --muted: 222 12% 21%;
+    --muted-foreground: 220 12% 75%;
     --accent: 228 15% 19%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 225 14% 30%;
+    --border: 222 10% 28%;
     --control-border: 225 17% 56%;
     --input: 228 15% 19%;
     --ring: 240 4.9% 83.9%;
-    --selection: 224 24% 23%;
-    --selection-edge: 222 30% 63%;
-    --match: 222 100% 85%;
+    --selection: 218 32% 32%;
+    --selection-edge: 215 62% 74%;
+    --match: 214 92% 83%;
+    --shine: 0 0% 100% / 0.12;
   }
 }
 
@@ -78,5 +80,6 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-selection: hsl(var(--selection));
+  --color-selection-edge: hsl(var(--selection-edge));
   --color-match: hsl(var(--match));
 }

@@ -269,6 +269,20 @@ for (const locale of ['en', 'es', 'ar']) {
     })
     await input.dispatchEvent('keydown', { key: 'Tab', ctrlKey: true })
     await checkSelected(0)
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    })
+    const solid = await page.locator('main').evaluate((main) => {
+      const style = getComputedStyle(main)
+      const { Color } = window.axe.commons.color
+      return [
+        new Color().parseString(style.backgroundColor).alpha,
+        style.backdropFilter,
+      ]
+    })
+    assert.deepEqual(solid, [1, 'none'])
+    await cdp.detach()
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
     const selectedStyle = await options.first().evaluate((el) => {
       const style = getComputedStyle(el)

@@ -88,7 +88,7 @@ export function Command({
       ref={buttonRef}
       title={title}
       onClick={onClick}
-      class={`${layout} min-w-8 cursor-pointer rounded-md px-2 hover:outline-1 hover:outline-control-border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${accent ? 'bg-selection text-match' : 'bg-secondary text-foreground'}`}
+      class={`${layout} popup-command min-w-8 cursor-pointer rounded-[10px] px-2 hover:outline-1 hover:outline-control-border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${accent ? 'bg-selection/75 text-match' : 'bg-secondary/65 text-foreground'}`}
     >
       {content}
     </button>
@@ -108,7 +108,7 @@ export function CommandHelp({
   return (
     <footer
       onPointerDown={keepSearchFocus}
-      class='@container flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border bg-secondary/40 px-2.5 py-1 text-xs text-muted-foreground'
+      class='popup-bar @container flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border/70 px-2.5 py-1 text-xs text-muted-foreground'
     >
       <span
         class='me-auto text-[0.6875rem] leading-5'
