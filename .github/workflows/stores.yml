@@ -1,0 +1,106 @@
+name: Extension stores
+run-name: ${{ inputs.mode }} v${{ inputs.version }} · ${{ inputs.target }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version without v
+        type: string
+        required: true
+      mode:
+        description: Verify files, read store status or submit for review
+        type: choice
+        options: [verify, status, submit, chrome-oidc-status]
+        default: verify
+      target:
+        description: Choose one store to retry independently
+        type: choice
+        options: [both, chrome, firefox]
+        default: both
+      covered:
+        description: Runner allowance confirmed
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  chrome-oidc-status:
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.covered &&
+      inputs.mode == 'chrome-oidc-status' && inputs.target == 'chrome'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: chrome
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: store-chrome
+      cancel-in-progress: false
+    steps:
+      - uses: ruslanguns/ci-templates/setup-js@2580462ee38b8c044c2ee283183f4a735bc36aff
+        with:
+          node: '24'
+      - id: identity
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          workload_identity_provider: ${{ vars.CHROME_WIF_PROVIDER }}
+          service_account: ${{ vars.CHROME_SERVICE_ACCOUNT }}
+          create_credentials_file: false
+          export_environment_variables: false
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore.readonly
+      - uses: ruslanguns/ci-templates/publish-extension@2580462ee38b8c044c2ee283183f4a735bc36aff
+        with:
+          prefix: fuzzy-tab-switcher
+          fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
+          version: ${{ inputs.version }}
+          mode: status
+          store: chrome
+        env:
+          CHROME_EXTENSION_ID: jgmcieoedphknefjclikaamhenjocjhc
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_ACCESS_TOKEN: ${{ steps.identity.outputs.access_token }}
+
+  deliver:
+    if: >-
+      inputs.mode != 'chrome-oidc-status' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.covered &&
+      (inputs.mode != 'submit' || vars.STORES_READY == 'true')
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ${{ fromJSON(inputs.target == 'firefox' && '["firefox"]' || inputs.target == 'both' && inputs.mode != 'verify' && '["chrome","firefox"]' || '["chrome"]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: ${{ matrix.store }}
+    concurrency:
+      group: store-${{ matrix.store }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ruslanguns/ci-templates/setup-js@2580462ee38b8c044c2ee283183f4a735bc36aff
+        with:
+          node: '24'
+      - uses: ruslanguns/ci-templates/publish-extension@2580462ee38b8c044c2ee283183f4a735bc36aff
+        with:
+          prefix: fuzzy-tab-switcher
+          fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
+          version: ${{ inputs.version }}
+          mode: ${{ inputs.mode }}
+          store: ${{ matrix.store }}
+        env:
+          EXTENSION_PUBLIC_KEY: ${{ secrets.EXTENSION_PUBLIC_KEY }}
+          CONFIRM_VERSION: ${{ inputs.mode == 'submit' && inputs.version || '' }}
+          CHROME_EXTENSION_ID: jgmcieoedphknefjclikaamhenjocjhc
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_JSON: ${{ inputs.mode != 'verify' && matrix.store == 'chrome' && secrets.CHROME_SERVICE_ACCOUNT_JSON || '' }}
+          FIREFOX_ADDON_ID: ruslan-fts@ruso.dev
+          AMO_ISSUER: ${{ inputs.mode != 'verify' && matrix.store == 'firefox' && secrets.AMO_ISSUER || '' }}
+          AMO_SECRET: ${{ inputs.mode != 'verify' && matrix.store == 'firefox' && secrets.AMO_SECRET || '' }}
