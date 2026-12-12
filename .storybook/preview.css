@@ -1,0 +1,50 @@
+.workbench {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: clamp(0px, (100vw - 500px) / 2, 2rem);
+  background: color-mix(in srgb, hsl(var(--foreground)) 6%, hsl(var(--background)));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+.specimen {
+  width: min(500px, 100vw);
+  background: hsl(var(--background));
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.1), 0 8px 32px hsl(228 25% 10% / 0.12);
+  overflow: clip;
+}
+.sample {
+  padding: calc(5 * var(--spacing));
+  font-size: var(--text-sm);
+}
+.sample h2 {
+  margin-bottom: calc(3 * var(--spacing));
+  font-weight: 600;
+  font-size: var(--text-base);
+}
+.sample + .sample {
+  border-top: 1px solid hsl(var(--border));
+}
+.sample-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(3 * var(--spacing));
+}
+.sample-row + .sample-row {
+  margin-top: calc(2 * var(--spacing));
+}
+.sample code {
+  font-size: var(--text-xs);
+  color: hsl(var(--muted-foreground));
+}
+.swatch {
+  display: inline-block;
+  vertical-align: middle;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid hsl(var(--foreground) / .16);
+  margin-inline-end: calc(2 * var(--spacing));
+}
