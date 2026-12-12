@@ -68,9 +68,11 @@ export async function servePopup(target) {
   const files = new Map([
     ['/src/popup.html', ['text/html', html]],
     ['/popup.js', ['text/javascript', await read('popup.js')]],
-    ['/history.js', ['text/javascript', await read('history.js')]],
     ['/popup.css', ['text/css', await read('popup.css')]],
   ])
+  if (html.includes('../history.js')) {
+    files.set('/history.js', ['text/javascript', await read('history.js')])
+  }
   const server = createServer((req, res) => {
     const file = files.get(req.url)
     if (!file) return res.writeHead(404).end()

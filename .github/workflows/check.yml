@@ -44,5 +44,6 @@ jobs:
             --app-name FuzzyTabSwitcher --bundle-identifier dev.ruso.FuzzyTabSwitcher \
             --macos-only --swift --copy-resources --no-open --no-prompt
           project=$(find "$RUNNER_TEMP/fts" -name '*.xcodeproj' -print -quit)
+          # The generated Swift tests use concurrency but default to macOS 10.14.
           xcodebuild -project "$project" -alltargets -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO build
+            MACOSX_DEPLOYMENT_TARGET=10.15 CODE_SIGNING_ALLOWED=NO build
