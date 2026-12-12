@@ -4,44 +4,34 @@ export function useNavigation(resultsSignal, onSelect) {
   const selectedIndex = useSignal(0)
 
   useSignalEffect(() => {
-    if (
-      resultsSignal.value.length > 0 &&
-      selectedIndex.value >= resultsSignal.value.length
-    ) {
+    if (selectedIndex.value >= resultsSignal.value.length)
       selectedIndex.value = 0
-    }
   })
 
-  const handleKeyDown = (e) => {
-    const len = resultsSignal.value.length
-    if (len === 0) return
-
-    switch (e.key) {
+  const handleKeyDown = (event) => {
+    const results = resultsSignal.value
+    if (!results.length) return
+    const index = selectedIndex.value
+    const last = results.length - 1
+    switch (event.key) {
       case 'ArrowDown':
-        e.preventDefault()
-        selectedIndex.value = (selectedIndex.value + 1) % len
+        selectedIndex.value = index === last ? 0 : index + 1
         break
       case 'ArrowUp':
-        e.preventDefault()
-        selectedIndex.value = (selectedIndex.value - 1 + len) % len
+        selectedIndex.value = index === 0 ? last : index - 1
         break
       case 'Tab':
-        e.preventDefault()
-        if (e.shiftKey) {
-          selectedIndex.value = (selectedIndex.value - 1 + len) % len
-        } else {
-          selectedIndex.value = (selectedIndex.value + 1) % len
-        }
+        if (event.shiftKey ? index === 0 : index === last) return
+        selectedIndex.value += event.shiftKey ? -1 : 1
         break
       case 'Enter':
-        e.preventDefault()
-        onSelect(resultsSignal.value[selectedIndex.value])
+        onSelect(results[index])
         break
+      default:
+        return
     }
+    event.preventDefault()
   }
 
-  return {
-    selectedIndex,
-    handleKeyDown,
-  }
+  return { selectedIndex, handleKeyDown }
 }

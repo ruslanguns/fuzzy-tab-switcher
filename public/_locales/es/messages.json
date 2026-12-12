@@ -1,0 +1,84 @@
+{
+  "language": {
+    "message": "es"
+  },
+  "description": {
+    "message": "Busca y cambia de pestaña entre todas las ventanas."
+  },
+  "toggle": {
+    "message": "Abrir o cerrar el buscador de pestañas"
+  },
+  "quickSwitch": {
+    "message": "Volver a la pestaña anterior"
+  },
+  "search": {
+    "message": "Buscar pestañas abiertas"
+  },
+  "results": {
+    "message": "Pestañas abiertas"
+  },
+  "instructions": {
+    "message": "Usa las flechas para seleccionar una pestaña, Intro para abrirla y Escape para cerrar."
+  },
+  "loading": {
+    "message": "Cargando pestañas…"
+  },
+  "loadError": {
+    "message": "No se pudieron cargar las pestañas."
+  },
+  "retry": {
+    "message": "Reintentar"
+  },
+  "switchError": {
+    "message": "No se pudo abrir la pestaña. Prueba con otra."
+  },
+  "noTabs": {
+    "message": "No se encontraron pestañas"
+  },
+  "oneTab": {
+    "message": "1 pestaña"
+  },
+  "manyTabs": {
+    "message": "$count$ pestañas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "untitled": {
+    "message": "Sin título"
+  },
+  "audible": {
+    "message": "Reproduciendo audio"
+  },
+  "select": {
+    "message": "Abrir"
+  },
+  "openClose": {
+    "message": "Abrir/cerrar"
+  },
+  "back": {
+    "message": "Volver"
+  },
+  "light": {
+    "message": "Claro"
+  },
+  "dark": {
+    "message": "Oscuro"
+  },
+  "system": {
+    "message": "Sistema"
+  },
+  "theme": {
+    "message": "Cambiar tema. Tema actual, $mode$.",
+    "placeholders": {
+      "mode": {
+        "content": "$1"
+      }
+    }
+  },
+  "author": {
+    "message": "Creado por"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "language": {
+    "message": "en"
+  },
+  "description": {
+    "message": "Find and switch between open tabs across all windows."
+  },
+  "toggle": {
+    "message": "Open or close the tab switcher"
+  },
+  "quickSwitch": {
+    "message": "Switch to the previous tab"
+  },
+  "search": {
+    "message": "Search open tabs"
+  },
+  "results": {
+    "message": "Open tabs"
+  },
+  "instructions": {
+    "message": "Use the arrow keys to select a tab, Enter to open it and Escape to close."
+  },
+  "loading": {
+    "message": "Loading tabs…"
+  },
+  "loadError": {
+    "message": "Could not load tabs."
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "switchError": {
+    "message": "Could not open this tab. Try another one."
+  },
+  "noTabs": {
+    "message": "No tabs found"
+  },
+  "oneTab": {
+    "message": "1 tab"
+  },
+  "manyTabs": {
+    "message": "$count$ tabs",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "untitled": {
+    "message": "Untitled"
+  },
+  "audible": {
+    "message": "Playing audio"
+  },
+  "select": {
+    "message": "Open"
+  },
+  "openClose": {
+    "message": "Open/close"
+  },
+  "back": {
+    "message": "Switch back"
+  },
+  "light": {
+    "message": "Light"
+  },
+  "dark": {
+    "message": "Dark"
+  },
+  "system": {
+    "message": "System"
+  },
+  "theme": {
+    "message": "Change theme. Current theme is $mode$.",
+    "placeholders": {
+      "mode": {
+        "content": "$1"
+      }
+    }
+  },
+  "author": {
+    "message": "Created by"
+  }
+}

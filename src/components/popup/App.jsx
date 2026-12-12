@@ -1,45 +1,73 @@
 import { useSignal } from '@preact/signals'
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect } from 'preact/hooks'
 import browser from 'webextension-polyfill'
+import { CMD_QUICK_SWITCH } from '../../constants'
 import { useHistory } from '../../hooks/useHistory'
 import { useNavigation } from '../../hooks/useNavigation'
 import { useTabs } from '../../hooks/useTabs'
 import { useTheme } from '../../hooks/useTheme'
+import { t } from '../../i18n'
 import { CommandHelp } from './CommandHelp'
 import { Search } from './Search'
 import { TabList } from './TabList'
 
+const matchesShortcut = (event, shortcut) => {
+  if (!shortcut) return false
+
+  const normalizedShortcut = shortcut
+    .replace('⌘', 'Command')
+    .replace('⌥', 'Alt')
+    .replace('⇧', 'Shift')
+    .replace('⌃', 'Ctrl')
+
+  const parts = normalizedShortcut.includes('+')
+    ? normalizedShortcut.split('+')
+    : normalizedShortcut.match(/(Command|Alt|Shift|Ctrl)|./g) || []
+
+  const key = parts[parts.length - 1]?.toLowerCase()
+  if (event.key.toLowerCase() !== key) return false
+
+  const modifiers = {
+    Command: event.metaKey,
+    Alt: event.altKey,
+    Shift: event.shiftKey,
+    Ctrl: event.ctrlKey,
+  }
+
+  return Object.entries(modifiers).every(
+    ([mod, isPressed]) => parts.includes(mod) === isPressed,
+  )
+}
+
 export function App() {
-  const searchRef = useRef(null)
   const query = useSignal('')
-  const toggleShortcut = useSignal(null)
-
+  const shortcuts = useSignal({})
+  const switchFailed = useSignal(false)
   useEffect(() => {
-    let isMounted = true
-
-    browser.commands.getAll().then((commands) => {
-      if (!isMounted) return
-
-      const toggleCommand = commands.find(
-        (command) => command.name === '_execute_action' && command.shortcut,
-      )
-
-      toggleShortcut.value = toggleCommand?.shortcut ?? null
-    })
-
+    let mounted = true
+    Promise.all([browser.commands.getAll(), browser.runtime.getPlatformInfo()])
+      .then(([commands, info]) => {
+        if (!mounted) return
+        const find = (name) =>
+          commands.find((command) => command.name === name)?.shortcut
+        shortcuts.value = {
+          toggle: find('_execute_action'),
+          quickSwitch: find(CMD_QUICK_SWITCH),
+          isMac: info.os === 'mac',
+        }
+      })
+      .catch(() => {
+        shortcuts.value = {}
+      })
     return () => {
-      isMounted = false
+      mounted = false
     }
-  }, [])
-
-  useEffect(() => {
-    searchRef.current?.focus()
   }, [])
 
   const { history, recordAccess } = useHistory()
   const { theme, toggleTheme } = useTheme()
 
-  const { filteredResults, isLoading, currentWindowId } = useTabs(
+  const { filteredResults, isLoading, failed, currentWindowId } = useTabs(
     query,
     history,
   )
@@ -48,16 +76,15 @@ export function App() {
     if (!item) return
     const { tab } = item
 
-    await recordAccess(tab.id)
-
     try {
+      await recordAccess(tab.id)
       if (tab.windowId !== currentWindowId.value) {
         await browser.windows.update(tab.windowId, { focused: true })
       }
       await browser.tabs.update(tab.id, { active: true })
       window.close()
-    } catch (err) {
-      console.error(err)
+    } catch {
+      switchFailed.value = true
     }
   }
 
@@ -66,41 +93,14 @@ export function App() {
     switchTab,
   )
 
-  const matchesShortcut = (event, shortcut) => {
-    if (!shortcut) return false
-
-    const normalizedShortcut = shortcut
-      .replace('⌘', 'Command')
-      .replace('⌥', 'Alt')
-      .replace('⇧', 'Shift')
-      .replace('⌃', 'Ctrl')
-
-    const parts = normalizedShortcut.includes('+')
-      ? normalizedShortcut.split('+')
-      : normalizedShortcut.match(/(Command|Alt|Shift|Ctrl)|./g) || []
-
-    const key = parts[parts.length - 1]?.toLowerCase()
-    if (event.key.toLowerCase() !== key) return false
-
-    const modifiers = {
-      Command: event.metaKey,
-      Alt: event.altKey,
-      Shift: event.shiftKey,
-      Ctrl: event.ctrlKey,
-    }
-
-    return Object.entries(modifiers).every(
-      ([mod, isPressed]) => parts.includes(mod) === isPressed,
-    )
-  }
-
   const onKeyDown = (e) => {
+    if (e.isComposing) return
     if (e.key === 'Escape') {
       window.close()
       return
     }
 
-    if (matchesShortcut(e, toggleShortcut.value)) {
+    if (matchesShortcut(e, shortcuts.value.toggle)) {
       e.preventDefault()
       window.close()
       return
@@ -110,30 +110,55 @@ export function App() {
   }
 
   if (isLoading.value) {
+    return <output class='p-4 text-muted-foreground'>{t('loading')}</output>
+  }
+  if (failed.value) {
     return (
-      <div class='flex h-screen items-center justify-center rounded-lg bg-background p-4 text-muted-foreground'>
-        Loading...
+      <div role='alert' class='p-4'>
+        {t('loadError')}{' '}
+        <button
+          type='button'
+          class='underline'
+          onClick={() => window.location.reload()}
+        >
+          {t('retry')}
+        </button>
       </div>
     )
   }
-
+  const results = filteredResults.value
+  const selected = results[selectedIndex.value]
   return (
-    <div class='flex h-auto max-h-[600px] w-[500px] flex-col bg-background font-sans text-foreground antialiased'>
+    <main class='flex max-h-[600px] w-[500px] max-w-full flex-col bg-background font-sans text-foreground antialiased'>
       <Search
-        ref={searchRef}
         value={query.value}
-        onInput={(e) => (query.value = e.target.value)}
+        count={results.length}
+        activeId={selected ? `tab-${selected.tab.id}` : undefined}
+        onInput={(e) => {
+          selectedIndex.value = 0
+          switchFailed.value = false
+          query.value = e.currentTarget.value
+        }}
         onKeyDown={onKeyDown}
       />
+      {switchFailed.value && (
+        <div class='px-3 py-1 text-sm' role='alert'>
+          {t('switchError')}
+        </div>
+      )}
       <TabList
-        results={filteredResults.value}
+        results={results}
         selectedIndex={selectedIndex.value}
-        onSelect={(idx) => switchTab(filteredResults.value[idx])}
+        onSelect={switchTab}
         onHover={(idx) => {
           selectedIndex.value = idx
         }}
       />
-      <CommandHelp theme={theme.value} onToggleTheme={toggleTheme} />
-    </div>
+      <CommandHelp
+        shortcuts={shortcuts.value}
+        theme={theme.value}
+        onToggleTheme={toggleTheme}
+      />
+    </main>
   )
 }

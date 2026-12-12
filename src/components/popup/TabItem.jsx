@@ -1,4 +1,5 @@
 import { forwardRef } from 'preact/compat'
+import { t } from '../../i18n'
 
 const HighlightedText = ({ text, matches }) => {
   if (!matches || matches.length === 0) return <span>{text}</span>
@@ -6,18 +7,17 @@ const HighlightedText = ({ text, matches }) => {
   const parts = []
   let lastIndex = 0
 
-  matches.forEach((index) => {
-    if (index > lastIndex) {
-      parts.push(text.slice(lastIndex, index))
-    }
+  for (let i = 0; i < matches.length; i++) {
+    const index = matches[i]
+    if (index > lastIndex) parts.push(text.slice(lastIndex, index))
+    while (matches[i + 1] === matches[i] + 1) i++
+    lastIndex = matches[i] + 1
     parts.push(
-      <span key={`${index}-${text[index]}`} class='font-bold text-match'>
-        {text[index]}
+      <span key={index} class='font-bold text-match'>
+        {text.slice(index, lastIndex)}
       </span>,
     )
-    lastIndex = index + 1
-  })
-
+  }
   if (lastIndex < text.length) {
     parts.push(text.slice(lastIndex))
   }
@@ -26,18 +26,23 @@ const HighlightedText = ({ text, matches }) => {
 }
 
 export const TabItem = forwardRef(
-  ({ result, isSelected, onClick, onMouseEnter }, ref) => {
+  ({ result, isSelected, onClick, onMouseMove }, ref) => {
     const { tab, displayUrl } = result
 
-    const displayTitle = tab.title || 'Untitled'
+    const displayTitle = tab.title || t('untitled')
 
     return (
       <button
         ref={ref}
         type='button'
+        id={`tab-${tab.id}`}
+        role='option'
+        aria-selected={isSelected}
+        tabIndex={-1}
+        onMouseDown={(event) => event.preventDefault()}
         onClick={onClick}
-        onMouseEnter={onMouseEnter}
-        class={`flex w-full cursor-pointer items-center gap-2 border-b border-border px-3 py-2 transition-colors text-left last:border-b-0 ${isSelected ? 'bg-selection hover:bg-selection' : 'hover:bg-muted'} `}
+        onMouseMove={onMouseMove}
+        class={`flex w-full cursor-pointer items-center gap-2 border-b border-border px-3 py-2 transition-colors text-start last:border-b-0 ${isSelected ? 'bg-selection outline-2 -outline-offset-2 outline-match' : 'hover:bg-muted'} `}
       >
         <img
           src={
@@ -48,14 +53,19 @@ export const TabItem = forwardRef(
           class='h-4 w-4 shrink-0 drop-shadow-sm'
         />
         <div class='min-w-0 flex-1'>
-          <div class='mb-0.5 truncate text-xs font-medium'>
+          <div dir='auto' class='mb-0.5 truncate text-xs font-medium'>
             <HighlightedText
               text={displayTitle}
               matches={result.titleMatch?.matches || []}
             />
-            {tab.audible && ' 🔊'}
+            {tab.audible && (
+              <>
+                <span aria-hidden='true'> 🔊</span>
+                <span class='sr-only'>{t('audible')}</span>
+              </>
+            )}
           </div>
-          <div class='truncate text-xs text-muted-foreground'>
+          <div dir='ltr' class='truncate text-xs text-muted-foreground'>
             <HighlightedText
               text={displayUrl}
               matches={result.urlMatch?.matches || []}

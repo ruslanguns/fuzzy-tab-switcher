@@ -26,6 +26,12 @@
     }
   },
   "files": {
-    "includes": ["src/**/*.js", "src/**/*.jsx", "scripts/**/*.js", "*.json"]
+    "includes": [
+      "src/**/*.{js,jsx,ts,tsx}",
+      "scripts/*.{js,mjs}",
+      "tests/*.{ts,mjs}",
+      "*.json",
+      "public/_locales/**/*.json"
+    ]
   }
 }

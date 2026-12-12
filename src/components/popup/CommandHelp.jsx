@@ -1,7 +1,5 @@
-import { useSignal } from '@preact/signals'
 import { Fragment } from 'preact'
-import { useEffect } from 'preact/hooks'
-import browser from 'webextension-polyfill'
+import { t } from '../../i18n'
 
 const MODIFIER_SYMBOLS = {
   Alt: '⌥',
@@ -76,8 +74,7 @@ function ThemeIcon({ theme }) {
 
   if (theme === 'light') {
     return (
-      <svg {...iconProps}>
-        <title>Light theme</title>
+      <svg aria-hidden='true' {...iconProps}>
         <circle cx='12' cy='12' r='4' />
         <path d='M12 2v2' />
         <path d='M12 20v2' />
@@ -93,116 +90,57 @@ function ThemeIcon({ theme }) {
 
   if (theme === 'dark') {
     return (
-      <svg {...iconProps}>
-        <title>Dark theme</title>
+      <svg aria-hidden='true' {...iconProps}>
         <path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' />
       </svg>
     )
   }
 
   return (
-    <svg {...iconProps}>
-      <title>System theme</title>
+    <svg aria-hidden='true' {...iconProps}>
       <rect width='18' height='12' x='3' y='4' rx='2' ry='2' />
       <line x1='2' x2='22' y1='20' y2='20' />
     </svg>
   )
 }
 
-export function CommandHelp({ theme, onToggleTheme }) {
-  const isMac = useSignal(false)
-  const shortcuts = useSignal({
-    toggle: 'Alt+K',
-    quickSwitch: 'Alt+Q',
-  })
-
-  useEffect(() => {
-    let isMounted = true
-
-    browser.runtime.getPlatformInfo().then((info) => {
-      if (isMounted) {
-        isMac.value = info.os === 'mac'
-      }
-    })
-
-    browser.commands.getAll().then((commands) => {
-      if (!isMounted) return
-
-      const newShortcuts = {}
-
-      commands.forEach((command) => {
-        if (command.name === '_execute_action' && command.shortcut) {
-          newShortcuts.toggle = command.shortcut
-        } else if (command.name === 'quick-switch' && command.shortcut) {
-          newShortcuts.quickSwitch = command.shortcut
-        }
-      })
-
-      if (Object.keys(newShortcuts).length > 0) {
-        shortcuts.value = { ...shortcuts.value, ...newShortcuts }
-      }
-    })
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
-  const themeLabel =
-    theme === 'system' ? 'Auto' : theme === 'dark' ? 'Dark' : 'Light'
+export function CommandHelp({ theme, onToggleTheme, shortcuts }) {
+  const { isMac, toggle, quickSwitch } = shortcuts
+  const themeLabel = t('theme', t(theme))
 
   return (
-    <div class='flex flex-col'>
-      <div class='flex w-full items-center justify-between border-t border-border bg-secondary/50 px-3 py-2 font-mono text-[10px] text-muted-foreground select-none'>
-        <div class='flex items-center gap-4'>
-          <div
-            class='flex items-center gap-2'
-            title='Global shortcut to toggle extension'
-          >
-            <span class='flex items-center gap-1'>
-              <ShortcutKeys
-                shortcut={shortcuts.value.toggle}
-                isMac={isMac.value}
-                prefix='toggle'
-              />
-            </span>
-            <span>Open/Close</span>
+    <div class='flex flex-col shrink-0'>
+      <div class='flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground'>
+        {toggle && (
+          <div class='flex items-center gap-2' title={t('toggle')}>
+            <ShortcutKeys shortcut={toggle} isMac={isMac} prefix='toggle' />
+            <span>{t('openClose')}</span>
           </div>
-
-          <div
-            class='flex items-center gap-2'
-            title='Switch to previously active tab'
-          >
-            <span class='flex items-center gap-1'>
-              <ShortcutKeys
-                shortcut={shortcuts.value.quickSwitch}
-                isMac={isMac.value}
-                prefix='quick'
-              />
-            </span>
-            <span>Switch back</span>
+        )}
+        {quickSwitch && (
+          <div class='flex items-center gap-2' title={t('quickSwitch')}>
+            <ShortcutKeys shortcut={quickSwitch} isMac={isMac} prefix='quick' />
+            <span>{t('back')}</span>
           </div>
-        </div>
-
+        )}
         <button
           type='button'
           onClick={onToggleTheme}
-          aria-label={`Switch theme. Current theme: ${themeLabel}`}
-          class='flex items-center gap-2 transition-colors outline-none hover:text-foreground focus-visible:text-foreground'
-          title={`Switch Theme: ${themeLabel}`}
+          aria-label={themeLabel}
+          title={themeLabel}
+          class='flex h-7 w-7 items-center justify-center rounded hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
         >
           <ThemeIcon theme={theme} />
         </button>
       </div>
-
-      <div class='flex w-full justify-center border-t border-border py-2'>
-        <span class='text-xs text-muted-foreground/80'>
-          Crafted by{' '}
+      <div class='flex justify-center border-t border-border py-2 text-xs text-muted-foreground'>
+        <span>
+          {t('author')}{' '}
           <a
             href='https://x.com/ruslangonzalez'
             target='_blank'
             rel='noopener noreferrer'
-            class='transition-colors hover:text-foreground'
+            class='hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
           >
             Ruslan Gonzalez
           </a>

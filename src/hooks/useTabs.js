@@ -1,65 +1,51 @@
-import { useComputed, useSignal } from '@preact/signals'
+import { batch, useComputed, useSignal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import browser from 'webextension-polyfill'
-import { useFuzzy } from './useFuzzy'
+import { prepareTab, searchTabs } from '../core/search'
 
-export function useTabs(query, historySignal) {
+export function useTabs(query, history) {
   const tabs = useSignal([])
   const currentWindowId = useSignal(null)
   const isLoading = useSignal(true)
-
-  const refresh = async () => {
-    const [allTabs, win] = await Promise.all([
-      browser.tabs.query({}),
-      browser.windows.getCurrent(),
-    ])
-
-    currentWindowId.value = win.id
-
-    tabs.value = allTabs.map((t) => ({
-      ...t,
-      isInCurrentWindow: t.windowId === win.id,
-    }))
-    isLoading.value = false
-  }
-
-  const fuzzyResults = useFuzzy(tabs, query)
-
-  const filteredResults = useComputed(() => {
-    const results = fuzzyResults.value
-
-    return results
-      .map((result) => ({
-        ...result,
-        lastAccess: historySignal.value[result.tab.id] || 0,
-      }))
-      .sort((a, b) => b.score - a.score || b.lastAccess - a.lastAccess)
-  })
+  const failed = useSignal(false)
+  const filteredResults = useComputed(() =>
+    searchTabs(tabs.value, query.value, history.value),
+  )
 
   useEffect(() => {
-    refresh()
-
-    const update = () => refresh()
-    if (browser.tabs) {
-      browser.tabs.onCreated.addListener(update)
-      browser.tabs.onUpdated.addListener(update)
-      browser.tabs.onRemoved.addListener(update)
+    let revision = 0
+    const refresh = async () => {
+      const request = ++revision
+      try {
+        const [allTabs, win] = await Promise.all([
+          browser.tabs.query({}),
+          browser.windows.getCurrent(),
+        ])
+        if (request !== revision) return
+        batch(() => {
+          currentWindowId.value = win.id
+          tabs.value = allTabs.map(prepareTab)
+          failed.value = false
+        })
+      } catch {
+        if (request === revision) failed.value = true
+      } finally {
+        if (request === revision) isLoading.value = false
+      }
     }
 
+    refresh()
+    const events = [
+      browser.tabs.onCreated,
+      browser.tabs.onUpdated,
+      browser.tabs.onRemoved,
+    ]
+    for (const event of events) event.addListener(refresh)
     return () => {
-      if (browser.tabs) {
-        browser.tabs.onCreated.removeListener(update)
-        browser.tabs.onUpdated.removeListener(update)
-        browser.tabs.onRemoved.removeListener(update)
-      }
+      revision++
+      for (const event of events) event.removeListener(refresh)
     }
   }, [])
 
-  return {
-    tabs,
-    currentWindowId,
-    isLoading,
-    filteredResults,
-    refresh,
-  }
+  return { currentWindowId, isLoading, failed, filteredResults }
 }
