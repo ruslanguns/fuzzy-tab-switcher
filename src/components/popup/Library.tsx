@@ -222,7 +222,7 @@ export function Library({
                   <button
                     type='button'
                     key={link.sessionId ?? link.url}
-                    class={`${row} aria-selected:bg-selection`}
+                    class={row}
                     ref={i === index ? current : null}
                     role='option'
                     tabIndex={-1}

@@ -28,6 +28,25 @@
   }
 }
 
+[role="option"][aria-selected="true"] {
+  background-color: hsl(var(--selection));
+  outline: 2px solid hsl(var(--selection-edge));
+  outline-offset: -2px;
+}
+
+/* Keep row heights unchanged, including in the virtualized tab list. */
+[role="option"] {
+  position: relative;
+}
+
+[aria-selected="false"] + [aria-selected="false"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  top: 0;
+  border-top: 1px solid hsl(var(--border));
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -35,9 +54,8 @@
 }
 
 @media (forced-colors: active) {
-  [aria-selected="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+  [role="option"][aria-selected="true"] {
+    outline-color: Highlight;
   }
 
   [role="combobox"]:focus {

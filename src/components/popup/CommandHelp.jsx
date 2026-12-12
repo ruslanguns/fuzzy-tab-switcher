@@ -49,6 +49,7 @@ export function Command({
   keys,
   onClick,
   buttonRef,
+  active = false,
   marked = 0,
 }) {
   const title = keys ? `${label} (${keys})` : label
@@ -65,7 +66,7 @@ export function Command({
       {keys && (
         <kbd
           dir='ltr'
-          class='rounded border border-border bg-background px-1 py-0.5 font-sans text-[0.6875rem] font-medium leading-4 text-foreground'
+          class='min-w-4 rounded border border-border bg-background px-1 py-0.5 text-center font-sans text-xs font-semibold leading-4 text-foreground'
         >
           {keys}
         </kbd>
@@ -76,7 +77,7 @@ export function Command({
     'inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap'
   if (!onClick)
     return (
-      <span class={layout} title={title}>
+      <span class={`${layout} text-foreground`} title={title}>
         {content}
       </span>
     )
@@ -87,7 +88,7 @@ export function Command({
       ref={buttonRef}
       title={title}
       onClick={onClick}
-      class={`${layout} min-w-8 cursor-pointer rounded-md px-1.5 hover:bg-selection hover:text-match focus-visible:outline-2 focus-visible:outline-ring`}
+      class={`${layout} min-w-8 cursor-pointer rounded-md border px-1.5 hover:border-match hover:bg-selection hover:text-match focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${active ? 'border-match bg-selection text-match' : 'border-control-border bg-secondary text-foreground'}`}
     >
       {content}
     </button>
@@ -116,7 +117,7 @@ export function CommandHelp({
         © Ruslan Gonzalez
       </span>
       {showShortcuts && globals.length > 0 && (
-        <div class='flex flex-wrap items-center gap-x-4'>
+        <div class='flex flex-wrap items-center gap-x-3'>
           {globals.map((key) => (
             <Command
               key={key}
@@ -127,7 +128,7 @@ export function CommandHelp({
           ))}
         </div>
       )}
-      <div class='flex flex-wrap items-center gap-1 @max-[22rem]:[&_kbd]:sr-only'>
+      <div class='flex flex-wrap items-center gap-1.5 @max-[22rem]:[&_kbd]:sr-only'>
         <Command
           name='settings'
           label={t('settings')}

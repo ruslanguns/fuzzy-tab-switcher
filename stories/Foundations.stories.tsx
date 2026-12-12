@@ -27,8 +27,10 @@ const palette = [
   'primary',
   'primary-foreground',
   'selection',
+  'selection-edge',
   'match',
   'border',
+  'control-border',
   'ring',
 ]
 const icons = {

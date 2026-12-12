@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals'
-import type { ComponentChildren } from 'preact'
+import { type ComponentChildren, Fragment } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { sourceQuery } from '../../core/library'
 import { matchChoices } from '../../core/query'
@@ -153,11 +153,11 @@ export function Palette({
         {options.map((item, i) => {
           const active = index === i
           return (
-            <div key={item.id} role='presentation'>
+            <Fragment key={item.id}>
               {item.section !== options[i - 1]?.section && (
                 <div
                   aria-hidden='true'
-                  class='px-3 pt-3 pb-1.5 text-xs font-semibold text-muted-foreground'
+                  class='px-3 pt-3 pb-1.5 text-xs font-semibold text-match'
                 >
                   {item.count != null ? t('filterHelp') : item.section}
                 </div>
@@ -171,7 +171,7 @@ export function Palette({
                 ref={active ? current : null}
                 aria-selected={active}
                 disabled={busy}
-                class={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm ${active ? 'bg-selection' : 'hover:bg-muted'}`}
+                class='flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-start text-sm hover:bg-muted'
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseMove={(e) => {
                   if (e.movementX || e.movementY) select(i)
@@ -185,7 +185,7 @@ export function Palette({
                   {item.active ? '✓' : item.icon}
                 </span>
                 <span class='min-w-0 flex-1 wrap-anywhere'>
-                  <span class='font-medium'>{item.label}</span>
+                  <span class='font-semibold'>{item.label}</span>
                   {item.description && (
                     <span class='mt-0.5 block text-xs text-muted-foreground'>
                       {item.description}
@@ -193,18 +193,18 @@ export function Palette({
                   )}
                 </span>
                 {item.hint && (
-                  <kbd class='shrink-0 text-xs text-muted-foreground @max-[24rem]:sr-only'>
+                  <kbd class='shrink-0 rounded border border-border bg-background px-1.5 py-0.5 text-xs text-foreground @max-[24rem]:sr-only'>
                     {item.hint}
                   </kbd>
                 )}
                 {item.count != null && (
-                  <span class='min-w-6 rounded-md bg-background/70 px-1.5 py-0.5 text-center text-xs font-medium tabular-nums text-match'>
+                  <span class='min-w-6 rounded-md bg-secondary px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-match'>
                     {item.count}
                     <span class='sr-only'> {t('afterToggle')}</span>
                   </span>
                 )}
               </button>
-            </div>
+            </Fragment>
           )
         })}
       </div>

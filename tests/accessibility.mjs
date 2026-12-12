@@ -17,4 +17,29 @@ export async function checkAccessibility(page, selector = 'html') {
     ])
   }, selector)
   assert.deepEqual(violations, [], page.url() + JSON.stringify(violations))
+
+  // Axe's text checks don't cover the indicator for keyboard selection.
+  const outlines = await page
+    .locator(`${selector} main [role=option][aria-selected=true]:visible`)
+    .evaluateAll((options) => {
+      const { Color, getContrast } = window.axe.commons.color
+      const color = (css) => new Color().parseString(css)
+      return options.map((option) => {
+        const style = getComputedStyle(option)
+        const edge = color(style.outlineColor)
+        const surface = getComputedStyle(option.closest('main')).backgroundColor
+        return {
+          id: option.id,
+          width: Number.parseFloat(style.outlineWidth),
+          inside: getContrast(color(style.backgroundColor), edge),
+          outside: getContrast(color(surface), edge),
+        }
+      })
+    })
+  for (const outline of outlines) {
+    assert.ok(
+      outline.width >= 2 && outline.inside >= 3 && outline.outside >= 3,
+      `Selection outline contrast: ${JSON.stringify(outline)}`,
+    )
+  }
 }

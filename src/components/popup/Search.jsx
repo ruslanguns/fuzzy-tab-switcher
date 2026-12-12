@@ -73,11 +73,10 @@ export function Search({
             t('manyTabs', count.toLocaleString())
           )}
         </output>
-        <span
-          class={`shrink-0 rounded-md text-xs @max-[22rem]:[&_kbd]:sr-only ${active.length ? 'bg-selection text-match' : 'text-muted-foreground'}`}
-        >
+        <span class='shrink-0 text-xs @max-[22rem]:[&_kbd]:sr-only'>
           <Command
             name='filters'
+            active={active.length > 0}
             buttonRef={filter}
             label={t('filters')}
             icon={<FilterIcon />}
