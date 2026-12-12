@@ -15,11 +15,11 @@ The release has ten combined Linux timeout minutes and at most 2 MiB of temporar
 
 Link the publisher service account and restrict Google federation to this repository's manual `stores.yml` workflow on `main` in the protected `chrome` environment. In that environment, set variables `CHROME_WIF_PROVIDER` and `CHROME_SERVICE_ACCOUNT`, plus secret `CHROME_PUBLISHER_ID`.
 
-Run **Extension stores** on `main` with a known published version, mode `chrome-oidc-status`, target `chrome` and confirmed allowance. Expect `published` for the live version. Only this job requests a five-minute read-only token. It uses up to three Linux minutes, uploads nothing and never falls back to JSON.
+Run **Extension stores** on `main` with a known published version, mode `status`, target `chrome` and confirmed allowance. The original `chrome-oidc-status` probe remains available. Both use a five-minute read-only token. Expect `published` for the live version. Verification checks all three archives once without store credentials.
 
 ## One-time setup for delivery
 
-- **Chrome** — authorize the service account on the existing listing. In the `chrome` environment set variable `CHROME_PUBLISHER_ID` and secret `CHROME_SERVICE_ACCOUNT_JSON`. The Chrome Web Store also serves Brave.
+- **Chrome** — use the same federation setup as the status check. Only an enabled `submit` dispatch requests a separate write token. No service account key is stored. The Chrome Web Store also serves Brave.
 - **Firefox** — set `AMO_ISSUER` and `AMO_SECRET` as secrets in `firefox`. Reviewers receive the tagged source. To reproduce, use Node 24, run `npm ci`, then `npm run package:firefox` on Linux with zip installed.
 - **GitHub** — keep the release key in `DEFAULT` and the matching armored public key in `EXTENSION_PUBLIC_KEY`. Test both store lookups with `status` before setting repository variable `STORES_READY=true`.
 - **Safari** — on a trusted Mac configure Xcode signing for the app and extension, Mac Installer Distribution, fastlane and the [App Store Connect API key](https://docs.fastlane.tools/app-store-connect-api/). Export `ASC_KEY_PATH` (absolute fastlane JSON path) and `APPLE_TEAM_ID`. Import the trusted public release key into GPG. Verify the listing for `dev.ruso.FuzzyTabSwitcher`.
