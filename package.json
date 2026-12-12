@@ -24,7 +24,10 @@
     "typecheck": "tsc --noEmit",
     "bench": "node --experimental-strip-types scripts/benchmark.mjs",
     "test:browser": "npm run build:chrome && node tests/popup.mjs",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build --quiet",
+    "test:storybook": "npm run build:storybook && node tests/storybook.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.8.1",
@@ -34,6 +37,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.6",
     "@preact/preset-vite": "2.10.3",
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/preact-vite": "11.0.5",
     "@tailwindcss/vite": "4.2.1",
     "@types/node": "24.19.5",
     "@types/webextension-polyfill": "0.12.6",
@@ -43,6 +49,7 @@
     "playwright": "1.66.0",
     "prettier": "3.8.1",
     "prettier-plugin-tailwindcss": "0.7.2",
+    "storybook": "11.0.5",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vite": "7.3.1",

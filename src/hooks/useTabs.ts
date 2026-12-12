@@ -7,19 +7,31 @@ import {
 import { useEffect } from 'preact/hooks'
 import browser, { type Tabs } from 'webextension-polyfill'
 import type { AccessTimes } from '../core/history'
-import { prepareTab, searchTabs } from '../core/search'
-import { moveTab, removeTab, type TabList, upsertTab } from '../core/tabList'
+import type { Preferences } from '../core/preferences'
+import { prepareTab } from '../core/search'
+import {
+  filterTabs,
+  findTabs,
+  moveTab,
+  removeTab,
+  type TabList,
+  upsertTab,
+} from '../core/tabList'
 
 export function useTabs(
   query: ReadonlySignal<string>,
   history: ReadonlySignal<AccessTimes>,
+  preferences: ReadonlySignal<Preferences>,
 ) {
   const tabs = useSignal<TabList>([])
   const currentWindowId = useSignal<number | undefined>()
   const isLoading = useSignal(true)
   const failed = useSignal(false)
+  const visibleTabs = useComputed(() =>
+    filterTabs(tabs.value, preferences.value, currentWindowId.value),
+  )
   const filteredResults = useComputed(() =>
-    searchTabs(tabs.value, query.value, history.value),
+    findTabs(visibleTabs.value, query.value, history.value, preferences.value),
   )
 
   useEffect(() => {

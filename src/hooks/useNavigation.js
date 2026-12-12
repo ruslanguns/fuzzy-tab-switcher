@@ -18,6 +18,13 @@ export function useNavigation(resultsSignal, onSelect) {
   }
 
   const handleKeyDown = (event) => {
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      (event.shiftKey && event.key !== 'Tab')
+    )
+      return
     const results = resultsSignal.value
     if (!results.length) return
     const index = selectedIndex.value

@@ -1,5 +1,6 @@
 import type { Tabs } from 'webextension-polyfill'
-import { prepareTab } from './search'
+import type { Preferences } from './preferences'
+import { prepareTab, searchTabs } from './search'
 
 type Tab = Pick<
   Tabs.Tab,
@@ -29,4 +30,39 @@ export function moveTab(items: TabList, id: number, index: number) {
   const item = items.find((entry) => entry.tab.id === id)
   if (!item) return items
   return upsertTab(removeTab(items, id), { ...item.tab, index })
+}
+
+export function filterTabs(
+  items: TabList,
+  prefs: Preferences,
+  currentWindowId: number | undefined,
+) {
+  if (prefs.scope === 'all' && !prefs.excluded.length) return items
+  return items.filter(
+    ({ tab, url }) =>
+      (prefs.scope === 'all' || tab.windowId === currentWindowId) &&
+      !prefs.excluded.some(
+        (domain) =>
+          url.hostname === domain || url.hostname.endsWith(`.${domain}`),
+      ),
+  )
+}
+
+export function findTabs(
+  items: TabList,
+  query: string,
+  history: Record<number, number>,
+  prefs: Preferences,
+) {
+  const alias = prefs.aliases.find(
+    (entry) => entry.name === query.trim().toLowerCase(),
+  )
+  const order = !query && prefs.order === 'browser' ? {} : history
+  if (!alias) return searchTabs(items, query, order)
+  const matches = items.filter(
+    ({ url }) =>
+      url.hostname === alias.domain ||
+      url.hostname.endsWith(`.${alias.domain}`),
+  )
+  return searchTabs(matches, alias.domain, order)
 }

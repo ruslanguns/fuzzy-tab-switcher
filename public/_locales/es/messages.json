@@ -2,6 +2,9 @@
   "language": {
     "message": "es"
   },
+  "direction": {
+    "message": "ltr"
+  },
   "description": {
     "message": "Busca y cambia de pestaña entre todas las ventanas."
   },
@@ -71,14 +74,152 @@
     "message": "Sistema"
   },
   "theme": {
-    "message": "Cambiar tema. Tema actual, $mode$.",
+    "message": "Tema"
+  },
+  "author": {
+    "message": "Creado por"
+  },
+  "manageShortcuts": {
+    "message": "Configurar atajos"
+  },
+  "unassigned": {
+    "message": "Sin asignar"
+  },
+  "unavailable": {
+    "message": "No disponible"
+  },
+  "chromiumShortcuts": {
+    "message": "Abre el gestor de extensiones y selecciona Combinaciones de teclas. Elige un atajo libre para Fuzzy Tab Switcher."
+  },
+  "firefoxShortcuts": {
+    "message": "Abre about:addons, selecciona el engranaje y elige Administrar atajos de extensiones."
+  },
+  "safariShortcuts": {
+    "message": "En Safari 26 o posterior, abre Safari → Ajustes → Extensiones y selecciona Fuzzy Tab Switcher para cambiar los atajos."
+  },
+  "settings": {
+    "message": "Configuración"
+  },
+  "returnSearch": {
+    "message": "Volver al buscador"
+  },
+  "appearance": {
+    "message": "Apariencia"
+  },
+  "searchPrefs": {
+    "message": "Búsqueda"
+  },
+  "keyboard": {
+    "message": "Teclado"
+  },
+  "displayLanguage": {
+    "message": "Idioma"
+  },
+  "auto": {
+    "message": "Del navegador"
+  },
+  "compact": {
+    "message": "Filas compactas"
+  },
+  "showUrls": {
+    "message": "Mostrar URL"
+  },
+  "showIcons": {
+    "message": "Mostrar iconos de sitios"
+  },
+  "showIndicators": {
+    "message": "Mostrar indicadores de audio"
+  },
+  "showShortcuts": {
+    "message": "Mostrar atajos en el pie"
+  },
+  "scope": {
+    "message": "Buscar en"
+  },
+  "all": {
+    "message": "Todas las ventanas"
+  },
+  "current": {
+    "message": "Ventana actual"
+  },
+  "order": {
+    "message": "Orden inicial"
+  },
+  "recent": {
+    "message": "Más recientes primero"
+  },
+  "browser": {
+    "message": "Orden de pestañas"
+  },
+  "tabNavigation": {
+    "message": "Recorrer resultados con Tab"
+  },
+  "aliasTitle": {
+    "message": "Alias de búsqueda"
+  },
+  "aliasHelp": {
+    "message": "Escribe un alias para ver solo pestañas de ese dominio y sus subdominios."
+  },
+  "domain": {
+    "message": "Dominio"
+  },
+  "alias": {
+    "message": "Alias"
+  },
+  "excludeTitle": {
+    "message": "Dominios excluidos"
+  },
+  "excludeHelp": {
+    "message": "Oculta en esta lista las pestañas de estos dominios y sus subdominios."
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "remove": {
+    "message": "Eliminar $item$",
     "placeholders": {
-      "mode": {
+      "item": {
         "content": "$1"
       }
     }
   },
-  "author": {
-    "message": "Creado por"
+  "invalidDomain": {
+    "message": "Introduce un dominio válido sin ruta."
+  },
+  "duplicate": {
+    "message": "Esa entrada ya existe."
+  },
+  "addAlias": {
+    "message": "Usa una sola palabra para el alias."
+  },
+  "restore": {
+    "message": "Restablecer ajustes"
+  },
+  "confirmReset": {
+    "message": "¿Restablecer ajustes, alias y exclusiones? Los atajos del navegador se conservarán."
+  },
+  "confirm": {
+    "message": "Restablecer"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "ready": {
+    "message": "Ajustes locales"
+  },
+  "saving": {
+    "message": "Guardando…"
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "saveError": {
+    "message": "No se pudieron guardar los cambios."
+  },
+  "readError": {
+    "message": "No se pudieron cargar los ajustes."
+  },
+  "keyboardHelp": {
+    "message": "Si un atajo está ocupado, elige otra combinación en el navegador y vuelve a abrir el buscador."
   }
 }

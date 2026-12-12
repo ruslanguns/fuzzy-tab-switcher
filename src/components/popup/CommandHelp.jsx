@@ -1,151 +1,82 @@
-import { Fragment } from 'preact'
+import { useSignal } from '@preact/signals'
 import { t } from '../../i18n'
+import { SettingsIcon } from './Icons'
 
-const MODIFIER_SYMBOLS = {
-  Alt: '⌥',
-  Command: '⌘',
-  Shift: '⇧',
-  Ctrl: '⌃',
-}
-
-const MODIFIER_ORDER = ['⇧', '⌘', '⌥', '⌃']
-
-function parseShortcutKeys(shortcut, isMac) {
-  if (!shortcut) return []
-
-  if (shortcut.includes('+')) {
-    return shortcut.split('+').map((key) => {
-      return isMac && MODIFIER_SYMBOLS[key] ? MODIFIER_SYMBOLS[key] : key
-    })
-  }
-
-  const keys = []
-  let remaining = shortcut
-
-  while (remaining) {
-    const modifier = MODIFIER_ORDER.find((mod) => remaining.startsWith(mod))
-    if (modifier) {
-      keys.push(modifier)
-      remaining = remaining.slice(modifier.length)
-    } else {
-      keys.push(remaining)
-      break
-    }
-  }
-
-  return keys
-}
-
-function ShortcutKeys({ shortcut, isMac, prefix }) {
-  const keys = parseShortcutKeys(shortcut, isMac)
-  const keyOccurrences = new Map()
-
+export function Shortcut({ shortcut, label }) {
   return (
-    <>
-      {keys.map((key, index) => {
-        const occurrence = keyOccurrences.get(key) ?? 0
-        keyOccurrences.set(key, occurrence + 1)
-
-        return (
-          <Fragment key={`${prefix}-${key}-${occurrence}`}>
-            <kbd class='pointer-events-none inline-flex h-5 items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono opacity-100'>
-              <span>{key}</span>
-            </kbd>
-            {index < keys.length - 1 && <span>+</span>}
-          </Fragment>
-        )
-      })}
-    </>
-  )
-}
-
-function ThemeIcon({ theme }) {
-  const iconProps = {
-    xmlns: 'http://www.w3.org/2000/svg',
-    width: '14',
-    height: '14',
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: '2',
-    strokeLinecap: 'round',
-    strokeLinejoin: 'round',
-  }
-
-  if (theme === 'light') {
-    return (
-      <svg aria-hidden='true' {...iconProps}>
-        <circle cx='12' cy='12' r='4' />
-        <path d='M12 2v2' />
-        <path d='M12 20v2' />
-        <path d='m4.93 4.93 1.41 1.41' />
-        <path d='m17.66 17.66 1.41 1.41' />
-        <path d='M2 12h2' />
-        <path d='M20 12h2' />
-        <path d='m6.34 17.66-1.41 1.41' />
-        <path d='m19.07 4.93-1.41 1.41' />
-      </svg>
-    )
-  }
-
-  if (theme === 'dark') {
-    return (
-      <svg aria-hidden='true' {...iconProps}>
-        <path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' />
-      </svg>
-    )
-  }
-
-  return (
-    <svg aria-hidden='true' {...iconProps}>
-      <rect width='18' height='12' x='3' y='4' rx='2' ry='2' />
-      <line x1='2' x2='22' y1='20' y2='20' />
-    </svg>
-  )
-}
-
-export function CommandHelp({ theme, onToggleTheme, shortcuts }) {
-  const { isMac, toggle, quickSwitch } = shortcuts
-  const themeLabel = t('theme', t(theme))
-
-  return (
-    <div class='flex flex-col shrink-0'>
-      <div class='flex flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground'>
-        {toggle && (
-          <div class='flex items-center gap-2' title={t('toggle')}>
-            <ShortcutKeys shortcut={toggle} isMac={isMac} prefix='toggle' />
-            <span>{t('openClose')}</span>
-          </div>
-        )}
-        {quickSwitch && (
-          <div class='flex items-center gap-2' title={t('quickSwitch')}>
-            <ShortcutKeys shortcut={quickSwitch} isMac={isMac} prefix='quick' />
-            <span>{t('back')}</span>
-          </div>
-        )}
-        <button
-          type='button'
-          onClick={onToggleTheme}
-          aria-label={themeLabel}
-          title={themeLabel}
-          class='flex h-7 w-7 items-center justify-center rounded hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
-        >
-          <ThemeIcon theme={theme} />
-        </button>
-      </div>
-      <div class='flex justify-center border-t border-border py-2 text-xs text-muted-foreground'>
-        <span>
-          {t('author')}{' '}
-          <a
-            href='https://x.com/ruslangonzalez'
-            target='_blank'
-            rel='noopener noreferrer'
-            class='hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
-          >
-            Ruslan Gonzalez
-          </a>
+    <div class='flex flex-wrap items-center gap-1.5'>
+      {shortcut ? (
+        <span dir='ltr' class='flex flex-wrap items-center gap-1'>
+          <span class='sr-only'>
+            {[...shortcut.modifiers, shortcut.labels.at(-1)].join(' + ')}
+          </span>
+          <span aria-hidden='true' class='flex flex-wrap items-center gap-1'>
+            {shortcut.labels.map((key) => (
+              <kbd
+                key={key}
+                class='rounded-md border border-foreground/10 bg-muted px-1.5 py-0.5 font-sans text-[0.6875rem] font-medium text-foreground shadow-sm'
+              >
+                {key}
+              </kbd>
+            ))}
+          </span>
         </span>
-      </div>
+      ) : (
+        <span class='font-medium text-foreground'>
+          {t(shortcut === null ? 'unassigned' : 'unavailable')}
+        </span>
+      )}
+      <span>{label}</span>
     </div>
+  )
+}
+
+export function ShortcutEditor({ shortcuts, onManageShortcuts }) {
+  const hint = useSignal(null)
+  return (
+    <div class='space-y-4'>
+      <div class='flex flex-wrap justify-between gap-3'>
+        <Shortcut shortcut={shortcuts.toggle} label={t('openClose')} />
+        <Shortcut shortcut={shortcuts.quickSwitch} label={t('back')} />
+      </div>
+      <p class='text-xs leading-relaxed text-muted-foreground'>
+        {t('keyboardHelp')}
+      </p>
+      <button
+        type='button'
+        class='rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground'
+        onClick={async () => {
+          hint.value = await onManageShortcuts()
+        }}
+      >
+        {t('manageShortcuts')}
+      </button>
+      <output class='block text-xs empty:hidden'>
+        {hint.value && t(hint.value)}
+      </output>
+    </div>
+  )
+}
+
+export function CommandHelp({ shortcuts, onSettings, showShortcuts }) {
+  return (
+    <footer class='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/40 px-4 py-2 text-xs text-muted-foreground'>
+      {showShortcuts ? (
+        <>
+          <Shortcut shortcut={shortcuts.toggle} label={t('openClose')} />
+          <Shortcut shortcut={shortcuts.quickSwitch} label={t('back')} />
+        </>
+      ) : (
+        <span>Fuzzy Tab Switcher</span>
+      )}
+      <button
+        type='button'
+        class='flex min-h-7 items-center gap-1.5 rounded-md px-1 font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
+        onClick={onSettings}
+      >
+        <SettingsIcon />
+        {t('settings')}
+      </button>
+    </footer>
   )
 }
