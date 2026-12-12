@@ -73,25 +73,6 @@ export function EnterIcon() {
   )
 }
 
-export function AudioIcon() {
-  return (
-    <svg
-      aria-hidden='true'
-      class='ms-1 inline-block align-text-bottom'
-      width='15'
-      height='15'
-      viewBox='0 0 24 24'
-      fill='none'
-      stroke='currentColor'
-      strokeWidth='2'
-      strokeLinecap='round'
-      strokeLinejoin='round'
-    >
-      <path d='M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14' />
-    </svg>
-  )
-}
-
 const mutedPath = 'M3 9h4l5-5v16l-5-5H3z M16 10l5 5m0-5-5 5'
 const pinnedPath = 'M8 3h8l-1 7 4 4H5l4-4z M12 14v7'
 const duplicatesPath = 'M9 8h11v13H9z M15 5V3H4v13h2'

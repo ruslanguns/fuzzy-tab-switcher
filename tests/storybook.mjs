@@ -86,6 +86,20 @@ try {
   assert.ok(visibleRows >= 8, `Only ${visibleRows} full results visible`)
   if (process.env.FTS_SCREENSHOTS)
     await popup.screenshot({ path: 'output/playwright/storybook-fifty.png' })
+  for (const label of [
+    'Fijada',
+    'Reproduciendo audio',
+    'Silenciada',
+    'En reposo',
+  ]) {
+    const row = results.getByRole('option', { name: new RegExp(label) }).first()
+    await row.getByTitle(label).locator('svg').waitFor()
+  }
+  await page.getByRole('button', { name: 'Configuración' }).click()
+  await page.locator('input[name=showIndicators]').uncheck()
+  await page.keyboard.press('Escape')
+  await results.waitFor()
+  assert.equal(await results.locator('[title] svg').count(), 0)
   await story('screens-switcher--playground', 'theme:dark;language:es')
   await page.locator('html.dark[lang=es]').waitFor()
   await page.keyboard.type(':')
@@ -101,6 +115,9 @@ try {
   await page
     .getByRole('combobox', { name: 'Buscar pestañas abiertas' })
     .waitFor()
+  const muted = page.getByRole('option', { name: /Fijada.*Silenciada/ })
+  await muted.getByTitle('Silenciada').waitFor()
+  assert.equal(await muted.getByTitle('Reproduciendo audio').count(), 0)
   await page.keyboard.press('Tab')
   await page.locator('[name=muteTab]').getByText('Activar sonido').waitFor()
   await story('screens-switcher--matches', 'theme:dark;language:es')

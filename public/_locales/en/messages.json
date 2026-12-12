@@ -134,7 +134,7 @@
     "message": "Show site icons"
   },
   "showIndicators": {
-    "message": "Show audio indicators"
+    "message": "Show tab status icons"
   },
   "showShortcuts": {
     "message": "Show shortcuts in the footer"

@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
 import { forwardRef } from 'preact/compat'
 import { t } from '../../i18n'
-import { AudioIcon, EnterIcon } from './Icons'
+import { ActionIcon, EnterIcon } from './Icons'
 
 const HighlightedText = ({ text, matches }) => {
   if (!matches || matches.length === 0) return <span>{text}</span>
@@ -65,6 +65,31 @@ export function SiteIcon({ src, host, compact }) {
   )
 }
 
+function TabIndicators({ tab }) {
+  const states = [
+    tab.pinned && 'pinned',
+    tab.mutedInfo?.muted ? 'muted' : tab.audible && 'audible',
+    tab.discarded && 'sleeping',
+  ].filter(Boolean)
+
+  if (!states.length) return null
+  return (
+    <span class='flex shrink-0 items-center gap-1'>
+      {states.map((state) => (
+        <span
+          key={state}
+          class='tab-indicator'
+          data-state={state}
+          title={t(state)}
+        >
+          <ActionIcon action={state === 'audible' ? 'audio' : state} />
+          <span class='sr-only'>{t(state)}</span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export const TabItem = forwardRef(
   (
     {
@@ -121,12 +146,6 @@ export const TabItem = forwardRef(
               text={displayTitle}
               matches={result.titleMatch?.matches || []}
             />
-            {preferences.showIndicators && tab.audible && (
-              <>
-                <AudioIcon />
-                <span class='sr-only'>{t('audible')}</span>
-              </>
-            )}
           </div>
           {preferences.showUrls && (
             <div
@@ -140,18 +159,7 @@ export const TabItem = forwardRef(
             </div>
           )}
         </div>
-        {preferences.showIndicators &&
-          (tab.pinned || tab.mutedInfo?.muted || tab.discarded) && (
-            <span class='max-w-[30%] truncate text-xs text-muted-foreground'>
-              {[
-                tab.pinned && t('pinned'),
-                tab.mutedInfo?.muted && t('muted'),
-                tab.discarded && t('sleeping'),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          )}
+        {preferences.showIndicators && <TabIndicators tab={tab} />}
         {isSelected && (
           <span
             aria-hidden='true'

@@ -25,6 +25,8 @@
     --selection: 217 64% 89%;
     --selection-edge: 216 46% 46%;
     --match: 215 65% 36%;
+    --playing: 164 72% 25%;
+    --silenced: 24 74% 34%;
     --shine: 0 0% 100% / 0.75;
   }
 
@@ -54,6 +56,8 @@
     --selection: 218 32% 32%;
     --selection-edge: 215 62% 74%;
     --match: 214 92% 83%;
+    --playing: 162 56% 70%;
+    --silenced: 30 88% 75%;
     --shine: 0 0% 100% / 0.12;
   }
 }

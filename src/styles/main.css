@@ -62,6 +62,29 @@
       0 0 0 1px hsl(var(--foreground) / 0.07),
       0 1px 3px hsl(220 30% 10% / 0.06);
   }
+
+  .tab-indicator {
+    @apply grid size-6 place-items-center rounded-full text-muted-foreground;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .tab-indicator[data-state="pinned"] {
+    color: hsl(var(--match));
+  }
+
+  .tab-indicator[data-state="audible"] {
+    color: hsl(var(--playing));
+  }
+
+  .tab-indicator[data-state="muted"] {
+    color: hsl(var(--silenced));
+  }
+
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    [aria-selected="false"] .tab-indicator {
+      box-shadow: 0 0 18px 5px color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
 }
 
 [role="option"][aria-selected="true"] {
