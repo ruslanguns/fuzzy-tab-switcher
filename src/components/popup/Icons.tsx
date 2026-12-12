@@ -91,3 +91,36 @@ export function AudioIcon() {
     </svg>
   )
 }
+
+const actionPaths = {
+  markTab: 'M4 4h16v16H4z M8 12l3 3 6-7',
+  copyUrl: 'M9 8h11v13H9z M15 5V3H4v13h2',
+  pinTab: 'M8 3h8l-1 7 4 4H5l4-4z M12 14v7',
+  muteTab: 'M3 9h4l5-5v16l-5-5H3z M16 10l5 5m0-5-5 5',
+  duplicateTab: 'M4 5h16v14H4z M4 8h16 M12 11v5m-2.5-2.5h5',
+  moveTo: 'M12 5H4v15h15v-7 M12 12l8-8m-6 0h6v6',
+  closeTabs: 'M6 6l12 12M6 18 18 6',
+  cleanDuplicates: 'M6 7h12l-1 14H7z M4 7h16 M9 7V3h6v4 M10 11v6m4-6v6',
+  nextRecent: 'M5 6l7 7 7-7 M5 12l7 7 7-7',
+  previousRecent: 'M5 18l7-7 7 7 M5 12l7-7 7 7',
+  workspaces: 'M3 5h7l2 3h9v12H3z',
+  sources: 'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3z M12 6v15',
+}
+export function ActionIcon({ action }: { action: keyof typeof actionPaths }) {
+  return (
+    <svg
+      aria-hidden='true'
+      class='shrink-0 text-match'
+      width='16'
+      height='16'
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='1.7'
+      strokeLinejoin='round'
+      strokeLinecap='round'
+    >
+      <path d={actionPaths[action]} />
+    </svg>
+  )
+}

@@ -1,6 +1,6 @@
 import { useComputed, useSignal } from '@preact/signals'
 
-export function useNavigation(resultsSignal, onSelect) {
+export function useNavigation(resultsSignal, onSelect, wrap = true) {
   const selectedId = useSignal(null)
   const selectedIndex = useComputed(() => {
     const id = selectedId.value
@@ -31,10 +31,10 @@ export function useNavigation(resultsSignal, onSelect) {
     const last = results.length - 1
     switch (event.key) {
       case 'ArrowDown':
-        selectIndex(index === last ? 0 : index + 1)
+        selectIndex(index === last ? (wrap ? 0 : last) : index + 1)
         break
       case 'ArrowUp':
-        selectIndex(index === 0 ? last : index - 1)
+        selectIndex(index === 0 ? (wrap ? last : 0) : index - 1)
         break
       case 'Tab':
         if (event.shiftKey ? index === 0 : index === last) return

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks'
 import { t } from '../../i18n'
 import { SearchIcon } from './Icons'
 
-export function Search({ value, onInput, onKeyDown, activeId, count }) {
+export function Search({ value, onInput, onKeyDown, activeId, count, source }) {
   const input = useRef(null)
   useEffect(() => {
     input.current?.focus()
@@ -36,12 +36,14 @@ export function Search({ value, onInput, onKeyDown, activeId, count }) {
       <output
         aria-atomic='true'
         class={
-          count
+          count || source
             ? 'rounded-full bg-muted px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground @max-[20rem]:sr-only'
             : 'sr-only'
         }
       >
-        {count === 0 ? (
+        {source ? (
+          t(source)
+        ) : count === 0 ? (
           <span class='sr-only'>{t('noTabs')}</span>
         ) : count === 1 ? (
           t('oneTab')

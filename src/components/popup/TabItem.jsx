@@ -66,7 +66,20 @@ export function SiteIcon({ src, host, compact }) {
 }
 
 export const TabItem = forwardRef(
-  ({ result, isSelected, onClick, onMouseMove, preferences }, ref) => {
+  (
+    {
+      result,
+      isSelected,
+      onClick,
+      onMouseMove,
+      preferences,
+      marked,
+      style,
+      position,
+      size,
+    },
+    ref,
+  ) => {
     const { tab, displayUrl } = result
 
     const displayTitle = tab.title || t('untitled')
@@ -74,6 +87,9 @@ export const TabItem = forwardRef(
     return (
       <button
         ref={ref}
+        style={style}
+        aria-setsize={size}
+        aria-posinset={position}
         type='button'
         id={`tab-${tab.id}`}
         role='option'
@@ -84,6 +100,11 @@ export const TabItem = forwardRef(
         onMouseMove={onMouseMove}
         class={`relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start ${preferences.compact ? 'py-1' : 'py-2.5'} ${isSelected ? 'bg-selection before:absolute before:start-0 before:h-1/2 before:w-[3px] before:rounded-full before:bg-match' : 'hover:bg-muted'}`}
       >
+        {marked && (
+          <span class='text-match'>
+            ✓<span class='sr-only'>{t('marked')}</span>
+          </span>
+        )}
         {preferences.showIcons && (
           <SiteIcon
             src={tab.favIconUrl}
@@ -116,6 +137,18 @@ export const TabItem = forwardRef(
             </div>
           )}
         </div>
+        {preferences.showIndicators &&
+          (tab.pinned || tab.mutedInfo?.muted || tab.discarded) && (
+            <span class='max-w-[30%] truncate text-xs text-muted-foreground'>
+              {[
+                tab.pinned && t('pinned'),
+                tab.mutedInfo?.muted && t('muted'),
+                tab.discarded && t('sleeping'),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          )}
         {isSelected && (
           <span
             aria-hidden='true'

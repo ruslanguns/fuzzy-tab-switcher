@@ -6,7 +6,7 @@ import {
 } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import browser, { type Tabs } from 'webextension-polyfill'
-import type { AccessTimes } from '../core/history'
+import { type AccessTimes, recentAccess } from '../core/history'
 import type { Preferences } from '../core/preferences'
 import { prepareTab } from '../core/search'
 import {
@@ -20,18 +20,44 @@ import {
 
 export function useTabs(
   query: ReadonlySignal<string>,
-  history: ReadonlySignal<AccessTimes>,
+  history: ReadonlySignal<{ times: AccessTimes; frequency: AccessTimes }>,
   preferences: ReadonlySignal<Preferences>,
 ) {
   const tabs = useSignal<TabList>([])
   const currentWindowId = useSignal<number | undefined>()
   const isLoading = useSignal(true)
   const failed = useSignal(false)
+  const privateWindow = useSignal(false)
+  const localTabs = useComputed(() =>
+    tabs.value.filter(
+      ({ tab }) => Boolean(tab.incognito) === privateWindow.value,
+    ),
+  )
   const visibleTabs = useComputed(() =>
-    filterTabs(tabs.value, preferences.value, currentWindowId.value),
+    filterTabs(localTabs.value, preferences.value, currentWindowId.value),
+  )
+  const times = useComputed(() =>
+    privateWindow.value
+      ? recentAccess(
+          Object.fromEntries(
+            localTabs.value.flatMap(({ tab }) =>
+              tab.id != null && tab.lastAccessed
+                ? [[tab.id, tab.lastAccessed]]
+                : [],
+            ),
+          ),
+        )
+      : history.value.times,
   )
   const filteredResults = useComputed(() =>
-    findTabs(visibleTabs.value, query.value, history.value, preferences.value),
+    findTabs(
+      visibleTabs.value,
+      query.value,
+      times.value,
+      preferences.value,
+      currentWindowId.value,
+      privateWindow.value ? {} : history.value.frequency,
+    ),
   )
 
   useEffect(() => {
@@ -55,6 +81,7 @@ export function useTabs(
         if (request !== revision) return
         batch(() => {
           currentWindowId.value = win.id
+          privateWindow.value = !!win.incognito
           tabs.value = changes.reduce<TabList>(
             (items, change) => change(items),
             allTabs.map(prepareTab),
@@ -78,7 +105,15 @@ export function useTabs(
       tab,
     ) => {
       if (
-        ['title', 'url', 'favIconUrl', 'audible'].some((key) => key in change)
+        [
+          'title',
+          'url',
+          'favIconUrl',
+          'audible',
+          'mutedInfo',
+          'discarded',
+          'pinned',
+        ].some((key) => key in change)
       )
         created(tab)
     }
@@ -105,5 +140,13 @@ export function useTabs(
     }
   }, [])
 
-  return { currentWindowId, isLoading, failed, filteredResults }
+  return {
+    privateWindow,
+    localTabs,
+    visibleTabs,
+    currentWindowId,
+    isLoading,
+    failed,
+    filteredResults,
+  }
 }

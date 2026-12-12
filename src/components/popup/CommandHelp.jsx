@@ -30,7 +30,13 @@ export function Shortcut({ shortcut, label }) {
   )
 }
 
-export function CommandHelp({ shortcuts, onSettings, showShortcuts }) {
+export function CommandHelp({
+  shortcuts,
+  onSettings,
+  showShortcuts,
+  onActions,
+  marked = 0,
+}) {
   return (
     <footer class='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/40 px-4 py-2 text-xs text-muted-foreground'>
       {showShortcuts ? (
@@ -48,6 +54,15 @@ export function CommandHelp({ shortcuts, onSettings, showShortcuts }) {
       >
         <SettingsIcon />
         {t('settings')}
+      </button>
+      <button
+        type='button'
+        name='actions'
+        onClick={onActions}
+        class='min-h-7 rounded-md bg-muted px-2 font-medium text-foreground hover:bg-selection focus-visible:outline-2 focus-visible:outline-ring'
+      >
+        {t('actions')}
+        {marked > 0 && ` · ${marked}`}
       </button>
     </footer>
   )

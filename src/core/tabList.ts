@@ -1,11 +1,25 @@
 import type { Tabs } from 'webextension-polyfill'
+import { filters } from './actions'
+import { duplicateGroups } from './addresses'
 import type { Preferences } from './preferences'
 import { prepareTab, searchTabs } from './search'
 
-type Tab = Pick<
-  Tabs.Tab,
-  'id' | 'windowId' | 'index' | 'title' | 'url' | 'audible' | 'favIconUrl'
->
+export type Tab = Partial<
+  Pick<
+    Tabs.Tab,
+    | 'active'
+    | 'discarded'
+    | 'mutedInfo'
+    | 'pinned'
+    | 'incognito'
+    | 'cookieStoreId'
+    | 'lastAccessed'
+  >
+> &
+  Pick<
+    Tabs.Tab,
+    'id' | 'windowId' | 'index' | 'title' | 'url' | 'audible' | 'favIconUrl'
+  >
 export type TabList = ReturnType<typeof prepareTab<Tab>>[]
 
 export function upsertTab(items: TabList, tab: Tab) {
@@ -53,16 +67,76 @@ export function findTabs(
   query: string,
   history: Record<number, number>,
   prefs: Preferences,
+  currentWindowId?: number,
+  frequency: Record<number, number> = {},
 ) {
+  const words = query.trim().split(/\s+/)
+  const active = filters.filter((key) =>
+    words.some((w) => w.toLowerCase() === `:${key}`),
+  )
+  const terms = words.filter(
+    (w) => !active.some((key) => w.toLowerCase() === `:${key}`),
+  )
   const alias = prefs.aliases.find(
-    (entry) => entry.name === query.trim().toLowerCase(),
+    (entry) => entry.name === terms[0]?.toLowerCase(),
   )
-  const order = !query && prefs.order === 'browser' ? {} : history
-  if (!alias) return searchTabs(items, query, order)
-  const matches = items.filter(
-    ({ url }) =>
-      url.hostname === alias.domain ||
-      url.hostname.endsWith(`.${alias.domain}`),
+  if (alias) terms[0] = alias.domain
+  const duplicates = active.includes('duplicates')
+    ? new Set(
+        duplicateGroups(
+          items.map((item) => item.tab),
+          prefs.ignoreTracking,
+        ).flat(),
+      )
+    : null
+  const matches = items.filter(({ tab, url }) => {
+    if (
+      alias &&
+      url.hostname !== alias.domain &&
+      !url.hostname.endsWith(`.${alias.domain}`)
+    )
+      return false
+    return active.every((key) => {
+      switch (key) {
+        case 'audio':
+          return tab.audible
+        case 'muted':
+          return tab.mutedInfo?.muted
+        case 'pinned':
+          return tab.pinned
+        case 'here':
+          return tab.windowId === currentWindowId
+        case 'other':
+          return tab.windowId !== currentWindowId
+        case 'sleeping':
+          return tab.discarded
+        case 'duplicates':
+          return duplicates?.has(tab)
+        case 'recent':
+          return (
+            tab.id != null &&
+            history[tab.id] &&
+            (prefs.recentScope === 'all' || tab.windowId === currentWindowId)
+          )
+        default:
+          return false
+      }
+    })
+  })
+  const recent = active.includes('recent')
+  const browserOrder = !query.trim() && prefs.order === 'browser'
+  const results = searchTabs(
+    matches,
+    terms.join(' '),
+    browserOrder ? {} : history,
+    {
+      typos: prefs.typos,
+      frequency,
+      ranking: recent ? 'recent' : browserOrder ? 'relevance' : prefs.ranking,
+    },
   )
-  return searchTabs(matches, alias.domain, order)
+  // Preserve actual recency for duplicate protection even in browser order.
+  if (browserOrder)
+    for (const r of results) r.lastAccess = history[r.tab.id ?? -1] ?? 0
+  return results
 }

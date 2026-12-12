@@ -25,7 +25,26 @@ Press <kbd>Alt</kbd>+<kbd>K</kbd>, type a few letters, hit <kbd>Enter</kbd>. Wor
 - **Smart ordering**: best match first, ties broken by most recently used.
 - **Quick switch** back to your previous tab with <kbd>Alt</kbd>+<kbd>Q</kbd>.
 - **Light, dark or system theme.**
-- **Private by design**: no network requests, only the `tabs` and `storage` permissions. See [PRIVACY.md](PRIVACY.md).
+- **Local by default**. Optional sources ask for separate permissions. Web search is off until you choose a provider. See [PRIVACY.md](PRIVACY.md).
+
+## Search and act
+
+Try `github pull 45` to combine words from the title and address in any order, or `github !issues` to exclude a literal substring. Matching ignores accents. For a word of 4–32 letters, one typo can match a whole word if fuzzy matching fails. Exact terms take priority. Configure typo tolerance, ranking, initial filters and recent-tab scope under **Settings → Search**.
+
+| Filter | Results |
+| --- | --- |
+| `:audio`, `:muted`, `:pinned`, `:sleeping` | Playing audio, muted, pinned or unloaded tabs |
+| `:here`, `:other` | This window or other windows within your search scope |
+| `:recent` | Tabs with recent activity in the switcher |
+| `:duplicates` | Repeated HTTP or HTTPS addresses in your search scope |
+
+Combine filters, for example `youtube :audio :other`. **Actions** lists filters supported by the current browser and offers copy, pin, mute, duplicate, move and close. Mark multiple tabs with Ctrl or ⌘ + click. Marks persist when changing the query. Review the addresses before confirming a close. Pinned tabs are protected. **Review duplicates** considers the current results and also keeps the most recently accessed copy in each group. If no access time is available, the first copy stays open. Ignoring tracking parameters is opt-in. Fragments, other query parameters and Firefox containers remain distinct.
+
+**Actions → Workspaces** previews the current window's eligible addresses before saving a named local session. Select a saved workspace to open only missing addresses or delete it. Restoring opens background tabs in the current window. It does not recreate cookies, navigation stacks or window layouts.
+
+**Actions → Sources** offers separate, revocable access to bookmarks, seven days of browser history and recently closed tabs on Chrome and Firefox. Type `:bookmarks docs`, `:history docs` or `:closed docs` and press Enter to open that source. These permissions are omitted from the Safari build. Workspaces and sources are unavailable in private windows.
+
+To search the web, choose a provider under **Settings → Search**, then type `:web your query` and press Enter. Review the query and submit the provider form to send it. Typing alone never contacts the provider.
 
 ## Shortcuts
 
@@ -37,7 +56,9 @@ Press <kbd>Alt</kbd>+<kbd>K</kbd>, type a few letters, hit <kbd>Enter</kbd>. Wor
 | <kbd>Enter</kbd>                            | Go to the selected tab         |
 | <kbd>Esc</kbd>                              | Close                          |
 
-Open **Settings → Keyboard** to see the shortcuts reported by the browser.
+Inside the search box, use **Ctrl + .** to show Actions, **Ctrl + Space** to mark a result, and **Ctrl + ↓ / ↑** to cycle recent tabs. Use ⌘ on macOS. Enter switches tabs and Escape cancels the cycle. Under **Settings → Keyboard**, select a local action and press a new combination, or press Delete to clear it. These bindings only work while the search box has focus.
+
+The browser manages the two global shortcuts separately.
 
 - **Firefox** — Choose **Edit** beside either action, pick a modifier and enter a letter or digit. Select **Save shortcut**. The popup checks the assignment with Firefox and updates the footer. Press **Esc** to cancel. **Manage shortcuts** opens the full browser editor for other key combinations.
 - **Chrome** — Choose **Manage shortcuts** to open the browser editor directly. Find Fuzzy Tab Switcher, change the combination and reopen the popup.
@@ -55,7 +76,7 @@ Open **Settings** from the footer. Press **Esc** to return to the same search.
 - **Search** chooses which windows to include and how to order the initial list. Add an alias such as `gh` for `github.com` and type `gh` to see just that domain and its subdomains. Exclusions take precedence over aliases.
 - **Keyboard** shows the browser's assignments. Turn off Tab navigation to reach Settings directly with Tab and use the arrow keys to navigate results.
 
-Preferences are saved locally. Restoring defaults also clears aliases and exclusions after confirmation. It leaves browser shortcuts and recent tab activity intact.
+Preferences are saved locally. Restoring defaults also clears aliases and exclusions after confirmation. It leaves browser shortcuts, optional permissions, saved workspaces and recent tab activity intact.
 
 ## Install
 
@@ -82,7 +103,7 @@ npm run build:chrome   # or build:firefox / build:safari → dist/<browser>
 | `npm run package:<browser>`  | Build and zip for distribution           |
 | `npm run lint` / `lint:fix`  | Lint and format with Biome               |
 
-Run `npm run check` for Biome, strict TypeScript checks on migrated modules and Vitest. Run `npm run bench` to measure search time on synthetic tab sets without rendering.
+Run `npm run check` for Biome, strict TypeScript checks on migrated modules and Vitest. Run `npm run bench` to measure search time on synthetic tab sets without rendering. After a Chromium build, run `node tests/performance.mjs` to sample opening, typing and scrolling with 100–5,000 synthetic tabs. Each pair reports median and p95 milliseconds through two animation frames.
 
 For the Chromium keyboard and accessibility checks, run `npx playwright install chromium` once, then `npm run test:browser`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium binary. The tests open the built popup page in an isolated profile, exercise English and Spanish in both themes and run axe. They also check the shortcut settings link, 200% text sizing, forced colors and English fallback with right-to-left titles. They do not cover native extension shortcuts or screen readers.
 

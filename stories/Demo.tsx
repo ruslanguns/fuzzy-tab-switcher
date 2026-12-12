@@ -8,6 +8,7 @@ import { defaults, type Preferences } from '../src/core/preferences'
 import { parseShortcut } from '../src/core/shortcuts'
 import { filterTabs, findTabs } from '../src/core/tabList'
 import { shortcuts, tabs } from './fixtures'
+import { demoServices } from './services'
 
 type Scenario = {
   count: number
@@ -28,7 +29,7 @@ function Demo({
   theme,
   language,
 }: Scenario & Pick<Preferences, 'theme' | 'language'>) {
-  const items = useMemo(() => tabs(count), [count])
+  const items = useSignal(tabs(count))
   const preferences = useSignal<Preferences>({
     ...defaults,
     compact,
@@ -42,9 +43,24 @@ function Demo({
   const loading = useSignal(state === 'loading')
   const failed = useSignal(state === 'loadError')
   const feedback = useSignal('')
+  const services = useMemo(
+    () => demoServices(items, feedback),
+    [items, feedback],
+  )
+  const currentWindowId = useSignal<number | undefined>(1)
+  const privateWindow = useSignal(false)
+  const visibleTabs = useComputed(() =>
+    filterTabs(items.value, preferences.value, 1),
+  )
   const results = useComputed(() => {
     const prefs = preferences.value
-    return findTabs(filterTabs(items, prefs, 1), query.value, { 3: 1 }, prefs)
+    return findTabs(
+      visibleTabs.value,
+      query.value,
+      { 3: 3, 1: 2, 2: 1 },
+      prefs,
+      1,
+    )
   })
   const prefs = preferences.value
   const locale = prefs.language === 'auto' ? language : prefs.language
@@ -66,7 +82,16 @@ function Demo({
             status.value = 'saved'
           },
         }}
-        tabs={{ filteredResults: results, isLoading: loading, failed }}
+        services={services}
+        tabs={{
+          localTabs: items,
+          visibleTabs,
+          privateWindow,
+          currentWindowId,
+          filteredResults: results,
+          isLoading: loading,
+          failed,
+        }}
         onActivate={({ tab }) => {
           feedback.value =
             (locale === 'es' ? 'Simulación · Abrir ' : 'Demo · Open ') + tab.url

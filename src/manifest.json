@@ -6,6 +6,8 @@
   "version": "1.0.0",
   "author": "Ruslan Gonzalez <ruslanguns@gmail.com>",
   "permissions": ["tabs", "storage"],
+  "__chrome__optional_permissions": ["bookmarks", "history", "sessions"],
+  "__firefox__optional_permissions": ["bookmarks", "history", "sessions"],
   "__firefox__browser_specific_settings": {
     "gecko": {
       "id": "ruslan-fts@ruso.dev",

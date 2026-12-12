@@ -1,4 +1,13 @@
+import { bindings, type Filter, filters, loadBindings } from './actions'
 export interface Preferences {
+  ranking: 'relevance' | 'recent' | 'frequent'
+  typos: boolean
+  ignoreTracking: boolean
+  wrapNavigation: boolean
+  recentScope: 'all' | 'current'
+  initialFilters: Filter[]
+  bindings: typeof bindings
+  engine: 'off' | 'duckduckgo' | 'google' | 'bing'
   theme: 'system' | 'light' | 'dark'
   language: 'auto' | 'en' | 'es'
   scope: 'all' | 'current'
@@ -14,6 +23,14 @@ export interface Preferences {
 }
 
 export const defaults: Preferences = {
+  ranking: 'relevance',
+  typos: true,
+  ignoreTracking: false,
+  wrapNavigation: true,
+  recentScope: 'all',
+  initialFilters: [],
+  bindings,
+  engine: 'off',
   theme: 'system',
   language: 'auto',
   scope: 'all',
@@ -50,6 +67,9 @@ export function loadPreferences(data: Record<string, unknown>): Preferences {
   const theme = prefs.theme ?? data.theme_preference
   const settings = { ...defaults }
   for (const key of [
+    'typos',
+    'ignoreTracking',
+    'wrapNavigation',
     'compact',
     'showUrls',
     'showIcons',
@@ -60,6 +80,20 @@ export function loadPreferences(data: Record<string, unknown>): Preferences {
     const value = prefs[key]
     if (typeof value === 'boolean') settings[key] = value
   }
+  settings.bindings = loadBindings(prefs.bindings)
+  if (prefs.recentScope === 'current') settings.recentScope = 'current'
+  if (prefs.ranking === 'recent' || prefs.ranking === 'frequent')
+    settings.ranking = prefs.ranking
+  if (
+    prefs.engine === 'duckduckgo' ||
+    prefs.engine === 'google' ||
+    prefs.engine === 'bing'
+  )
+    settings.engine = prefs.engine
+  if (Array.isArray(prefs.initialFilters))
+    settings.initialFilters = filters.filter((key) =>
+      prefs.initialFilters?.includes(key),
+    )
   if (theme === 'light' || theme === 'dark') settings.theme = theme
   if (prefs.language === 'en' || prefs.language === 'es')
     settings.language = prefs.language
