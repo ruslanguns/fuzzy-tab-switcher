@@ -2,13 +2,13 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding: clamp(0px, (100vw - 500px) / 2, 2rem);
+  padding: clamp(0px, (100vw - var(--popup-width)) / 2, 2rem);
   background: color-mix(in srgb, hsl(var(--foreground)) 6%, hsl(var(--background)));
   color: hsl(var(--foreground));
   font-family: var(--font-sans);
 }
 .specimen {
-  width: min(500px, 100vw);
+  width: min(var(--popup-width), 100vw);
   background: hsl(var(--background));
   outline: 1px solid hsl(var(--border));
   overflow: clip;

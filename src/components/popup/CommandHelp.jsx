@@ -49,7 +49,7 @@ export function Command({
   keys,
   onClick,
   buttonRef,
-  active = false,
+  accent = false,
   marked = 0,
 }) {
   const title = keys ? `${label} (${keys})` : label
@@ -64,20 +64,20 @@ export function Command({
         </span>
       )}
       {keys && (
-        <kbd
-          dir='ltr'
-          class='min-w-4 rounded border border-border bg-background px-1 py-0.5 text-center font-sans text-xs font-semibold leading-4 text-foreground'
-        >
+        <kbd dir='ltr' class='font-sans text-xs font-semibold tracking-wide'>
           {keys}
         </kbd>
       )}
     </>
   )
   const layout =
-    'inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap'
+    'inline-flex min-h-8 items-center justify-center gap-1 whitespace-nowrap [&_svg]:size-4.5'
   if (!onClick)
     return (
-      <span class={`${layout} text-foreground`} title={title}>
+      <span
+        class={`${layout} text-foreground [&_svg]:text-muted-foreground`}
+        title={title}
+      >
         {content}
       </span>
     )
@@ -88,7 +88,7 @@ export function Command({
       ref={buttonRef}
       title={title}
       onClick={onClick}
-      class={`${layout} min-w-8 cursor-pointer rounded-md border px-1.5 hover:border-match hover:bg-selection hover:text-match focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${active ? 'border-match bg-selection text-match' : 'border-control-border bg-secondary text-foreground'}`}
+      class={`${layout} min-w-8 cursor-pointer rounded-md px-2 hover:outline-1 hover:outline-control-border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${accent ? 'bg-selection text-match' : 'bg-secondary text-foreground'}`}
     >
       {content}
     </button>
@@ -108,16 +108,16 @@ export function CommandHelp({
   return (
     <footer
       onPointerDown={keepSearchFocus}
-      class='@container flex shrink-0 flex-wrap items-center justify-between gap-x-1 gap-y-0.5 border-t border-border bg-secondary/40 px-2.5 py-1.5 text-xs text-muted-foreground'
+      class='@container flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border bg-secondary/40 px-2.5 py-1 text-xs text-muted-foreground'
     >
       <span
-        class='text-[0.6875rem] leading-5'
+        class='me-auto text-[0.6875rem] leading-5'
         title={`${t('author')} Ruslan Gonzalez`}
       >
         © Ruslan Gonzalez
       </span>
       {showShortcuts && globals.length > 0 && (
-        <div class='flex flex-wrap items-center gap-x-3'>
+        <div class='flex flex-wrap items-center gap-x-2 @min-[26rem]:gap-x-2.5 @min-[26rem]:after:h-5 @min-[26rem]:after:border-e @min-[26rem]:after:border-border'>
           {globals.map((key) => (
             <Command
               key={key}
@@ -138,6 +138,7 @@ export function CommandHelp({
         />
         <Command
           name='actions'
+          accent
           label={t('actions')}
           icon={<ActionIcon action='actions' />}
           keys={showShortcuts && (shortcutLabel(actionShortcut) || '>')}

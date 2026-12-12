@@ -66,7 +66,11 @@ export async function checkActions(page, worker) {
   await back()
   await input.fill('docs project !issues :here')
   assert.equal(await page.getByRole('option').count(), 1)
+  const footer = page.locator('footer')
+  const height = (await footer.boundingBox()).height
   await input.press('Control+Space')
+  await footer.locator('[name=actions]').getByText('1').waitFor()
+  assert.equal((await footer.boundingBox()).height, height)
   await input.press('Tab')
   await page
     .locator('button[name=clearMarks],button[name=markTab]')

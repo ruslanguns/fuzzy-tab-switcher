@@ -71,6 +71,21 @@ try {
     }
   }
   console.log(`${stories.length} stories rendered and checked with axe`)
+  await story('screens-switcher--fifty', 'theme:dark;language:es')
+  const popup = page.getByRole('main')
+  const bounds = await popup.boundingBox()
+  assert.ok(bounds.width <= 450 && bounds.height <= 500)
+  const results = popup.getByRole('listbox')
+  const visibleRows = await results.evaluate((list) => {
+    const { top, bottom } = list.getBoundingClientRect()
+    return [...list.querySelectorAll('[role=option]')].filter((option) => {
+      const rect = option.getBoundingClientRect()
+      return rect.top >= top && rect.bottom <= bottom
+    }).length
+  })
+  assert.ok(visibleRows >= 8, `Only ${visibleRows} full results visible`)
+  if (process.env.FTS_SCREENSHOTS)
+    await popup.screenshot({ path: 'output/playwright/storybook-fifty.png' })
   await story('screens-switcher--playground', 'theme:dark;language:es')
   await page.locator('html.dark[lang=es]').waitFor()
   await page.keyboard.type(':')

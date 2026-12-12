@@ -28,7 +28,7 @@ export function Search({
 
   return (
     <>
-      <div class='@container flex shrink-0 items-center gap-2 border-b border-border ps-4 pe-2 text-muted-foreground focus-within:border-match focus-within:text-match'>
+      <div class='@container flex shrink-0 items-center gap-2 border-b border-border ps-3 pe-2 text-muted-foreground focus-within:border-match focus-within:text-match'>
         <span class='@max-[16rem]:hidden'>
           <SearchIcon />
         </span>
@@ -49,7 +49,7 @@ export function Search({
           placeholder={t(active.length ? 'refineSearch' : 'searchHint')}
           autoComplete='off'
           spellCheck={false}
-          class='min-w-0 flex-1 bg-transparent py-3.5 text-base text-foreground outline-none placeholder:text-muted-foreground'
+          class='min-w-0 flex-1 bg-transparent py-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground'
         />
         <span class='sr-only' id='instructions'>
           {t('instructions')} {tabMode === 'actions' && t('tabActionsHelp')}{' '}
@@ -76,7 +76,7 @@ export function Search({
         <span class='shrink-0 text-xs @max-[22rem]:[&_kbd]:sr-only'>
           <Command
             name='filters'
-            active={active.length > 0}
+            accent={active.length > 0}
             buttonRef={filter}
             label={t('filters')}
             icon={<FilterIcon />}

@@ -124,7 +124,7 @@ export function Settings({
     return () => document.removeEventListener('keydown', cancelReset)
   }, [confirming.value])
   return (
-    <main class='settings @container flex h-[524px] w-[500px] max-w-full flex-col overflow-y-auto bg-background text-sm text-foreground'>
+    <main class='popup settings @container h-(--popup-height) overflow-y-auto text-sm'>
       <header class='flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3 pb-2'>
         <button
           ref={back}

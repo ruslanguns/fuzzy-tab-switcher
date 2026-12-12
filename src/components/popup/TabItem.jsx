@@ -47,13 +47,13 @@ export function SiteIcon({ src, host, compact }) {
   return (
     <span
       aria-hidden='true'
-      class={`grid shrink-0 place-items-center font-semibold ${compact ? 'size-6 rounded-md text-xs' : 'size-8 rounded-lg text-sm'} ${show ? 'bg-muted/70' : color}`}
+      class={`grid shrink-0 place-items-center font-semibold ${compact ? 'size-6 rounded-md text-xs' : 'size-7 rounded-md text-sm'} ${show ? 'bg-muted/70' : color}`}
     >
       {show ? (
         <img
           src={src}
           alt=''
-          class={compact ? 'size-4' : 'size-5'}
+          class='size-4'
           onError={() => {
             failed.value = src
           }}
@@ -98,7 +98,7 @@ export const TabItem = forwardRef(
         onMouseDown={(event) => event.preventDefault()}
         onClick={onClick}
         onMouseMove={onMouseMove}
-        class={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start hover:bg-muted ${preferences.compact ? 'py-1' : 'py-2.5'}`}
+        class='flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start hover:bg-muted'
       >
         {marked && (
           <span class='text-match'>
@@ -113,7 +113,10 @@ export const TabItem = forwardRef(
           />
         )}
         <div class='min-w-0 flex-1'>
-          <div dir='auto' class='truncate text-sm font-semibold'>
+          <div
+            dir='auto'
+            class='truncate text-sm leading-[1.125rem] font-semibold'
+          >
             <HighlightedText
               text={displayTitle}
               matches={result.titleMatch?.matches || []}
@@ -128,7 +131,7 @@ export const TabItem = forwardRef(
           {preferences.showUrls && (
             <div
               dir='ltr'
-              class='mt-0.5 truncate text-xs text-muted-foreground'
+              class={`truncate text-xs text-muted-foreground ${preferences.compact ? '' : 'mt-0.5'}`}
             >
               <HighlightedText
                 text={displayUrl}

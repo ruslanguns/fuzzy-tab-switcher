@@ -2,6 +2,11 @@
 @import "./tokens.css";
 
 @layer base {
+  :root {
+    --popup-width: 448px;
+    --popup-height: min(31rem, 600px);
+  }
+
   @supports (scrollbar-color: auto) {
     * {
       scrollbar-width: thin;
@@ -25,6 +30,14 @@
 
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-muted-foreground;
+  }
+}
+
+@layer components {
+  .popup {
+    @apply flex max-w-full flex-col bg-background text-foreground;
+    width: var(--popup-width);
+    max-height: var(--popup-height);
   }
 }
 

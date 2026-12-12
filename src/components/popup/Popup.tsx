@@ -178,7 +178,7 @@ export function Popup({
   const results = tools.source ? [] : filteredResults.value
   const selected = results[selectedIndex.value]
   return (
-    <main class='flex max-h-[600px] w-[500px] max-w-full flex-col bg-background font-sans text-foreground antialiased'>
+    <main class='popup font-sans antialiased'>
       <Search
         source={tools.source?.source}
         value={text}

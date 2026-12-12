@@ -66,8 +66,8 @@ export function Palette({
     input.current?.focus()
   }, [])
   return (
-    <main class='@container flex max-h-[590px] w-[500px] max-w-full flex-col bg-background text-foreground'>
-      <header class='flex shrink-0 items-center gap-2 border-b border-border px-3 py-2 focus-within:border-match'>
+    <main class='popup @container'>
+      <header class='flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5 focus-within:border-match'>
         <button
           type='button'
           class='grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
@@ -171,7 +171,7 @@ export function Palette({
                 ref={active ? current : null}
                 aria-selected={active}
                 disabled={busy}
-                class='flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-start text-sm hover:bg-muted'
+                class='flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 text-start text-sm hover:bg-muted'
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseMove={(e) => {
                   if (e.movementX || e.movementY) select(i)
