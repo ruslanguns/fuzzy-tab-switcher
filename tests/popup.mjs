@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import axe from 'axe-core'
 import { chromium } from 'playwright'
+import { checkAccessibility } from './accessibility.mjs'
 
 async function assertHistory(worker, windowId, current, previous) {
   const deadline = Date.now() + 3000
@@ -268,22 +269,6 @@ for (const locale of ['en', 'es', 'ar']) {
   } finally {
     await context.close()
   }
-}
-
-async function checkAccessibility(page) {
-  const violations = await page.evaluate(async () => {
-    const { violations } = await window.axe.run(document, {
-      runOnly: {
-        type: 'tag',
-        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
-      },
-    })
-    return violations.map((v) => [
-      v.id,
-      v.nodes.map((n) => [n.target, n.failureSummary]),
-    ])
-  })
-  assert.deepEqual(violations, [])
 }
 
 async function checkSettings(page, locale) {

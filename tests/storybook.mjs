@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { resolve, sep } from 'node:path'
+import axe from 'axe-core'
+import { chromium } from 'playwright'
+import { checkAccessibility } from './accessibility.mjs'
+
+const site = resolve('storybook-static')
+const base = 'https://catalog.test/fuzzy-tab-switcher/'
+const { entries } = JSON.parse(
+  await readFile(resolve(site, 'index.json'), 'utf8'),
+)
+const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+})
+try {
+  const page = await browser.newPage({
+    viewport: { width: 840, height: 720 },
+    reducedMotion: 'reduce',
+  })
+  page.setDefaultTimeout(8000)
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.route('**/*', async (route) => {
+    const url = route.request().url().split('?')[0]
+    if (!url.startsWith(base)) return route.abort()
+    const path = resolve(site, url.slice(base.length) || 'index.html')
+    assert.ok(path.startsWith(site + sep))
+    await route.fulfill({ path }).catch(() => route.fulfill({ status: 404 }))
+  })
+  const story = async (id, globals = '') => {
+    assert.equal(entries[id]?.type, 'story', id)
+    await page.goto(
+      `${base}iframe.html?viewMode=story&id=${id}&globals=${globals}`,
+    )
+    await page.locator('#storybook-root .specimen > *').first().waitFor()
+    assert.deepEqual(errors, [])
+  }
+
+  const capture = async (name) => {
+    if (process.env.FTS_SCREENSHOTS)
+      await page.screenshot({ path: `output/playwright/storybook-${name}.png` })
+  }
+  const stories = Object.values(entries).filter(
+    (entry) => entry.type === 'story',
+  )
+  for (const { id } of stories) {
+    await story(id)
+    await page.evaluate(axe.source)
+    await checkAccessibility(page, '#storybook-root')
+    if (id === 'foundations-tokens--colors') await capture('tokens')
+    if (id === 'screens-settings--appearance') await capture('settings')
+    if (id === 'screens-switcher--five-hundred')
+      assert.equal(await page.getByRole('option').count(), 500)
+  }
+  console.log(`${stories.length} stories rendered and checked with axe`)
+  await story('screens-switcher--matches', 'theme:dark;language:es')
+  await page.locator('html.dark[lang=es]').waitFor()
+  await page.evaluate(axe.source)
+  await checkAccessibility(page, '#storybook-root')
+  await capture('matches')
+  const input = page.getByRole('combobox', { name: 'Buscar pestañas abiertas' })
+  assert.equal(await page.getByRole('option').count(), 3)
+  await input.press('ArrowDown')
+  await input.press('Enter')
+  await page.getByText('Simulación · Abrir https://docs.test/').waitFor()
+  await page.getByRole('button', { name: 'Configuración' }).click()
+  await page.locator('input[name=showIcons]').uncheck()
+  await page.locator('select[name=language]').selectOption('en')
+  await page.getByRole('button', { name: 'Back to search' }).press('Escape')
+  const search = page.getByRole('combobox', { name: 'Search open tabs' })
+  await search.fill('docs')
+  assert.equal(await page.getByRole('option').count(), 1)
+  assert.equal(await page.locator('[role=option] img').count(), 0)
+  await story('screens-switcher--retry')
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await search.waitFor()
+
+  await page.setViewportSize({ width: 1320, height: 960 })
+  await page.goto(base)
+  const canvas = page.frameLocator('#storybook-preview-iframe')
+  await canvas.getByRole('combobox').waitFor()
+  await page.getByRole('tab', { name: /Accessibility/ }).waitFor()
+  await capture('catalog')
+  await page.locator('#control-count').selectOption({ label: '50' })
+  await canvas.getByText('50 tabs', { exact: true }).waitFor()
+  await page.goto(`${base}?path=/docs/components-shortcut--docs`)
+  await canvas
+    .getByText(/An empty browser binding/)
+    .first()
+    .waitFor()
+  assert.deepEqual(errors, [])
+  console.log(
+    'Keyboard, settings, Controls and Docs passed under the Pages prefix',
+  )
+} finally {
+  await browser.close()
+}

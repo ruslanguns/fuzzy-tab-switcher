@@ -84,6 +84,18 @@ The browser selects translations from `public/_locales` with English as the fall
 
 Built with [Preact](https://preactjs.com) + Signals, [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev).
 
+### Interactive design system
+
+Run `npm run storybook` and open [localhost:6006](http://localhost:6006), or use the [published catalog](https://ruslanguns.github.io/fuzzy-tab-switcher/).
+
+- Start in **Screens → Switcher → Playground**. Search for `project`, use the arrow keys and press Enter. The catalog simulates tab activation, closing and shortcut management. It uses synthetic tabs and in-memory settings.
+- Select English or Spanish and a theme in the toolbar. These choices stand in for the browser language and system theme. In the popup, open Settings and press Escape to return to the same search. Changing story controls resets the demo.
+- Explore **Patterns**, **Components** and **Foundations** for domain rules, keyboard labels, site icons, switches and the shared CSS tokens. Use **Docs** for usage notes and **Accessibility** for automated checks.
+
+Keep stories in `stories/` and import the production components. Use local fixtures for browser data. Run `npm run test:storybook` with Chromium installed to build and exercise the static catalog under the Pages path. Set `FTS_SCREENSHOTS=1` to capture examples in `output/playwright/`.
+
+`npm run build:storybook` writes to `storybook-static/`. The Pages workflow publishes this directory after the catalog tests pass on `main`. Pull requests run the tests without publishing. The browser packages use separate build entries and contain no Storybook runtime.
+
 ## License
 
 [MIT](LICENSE) © [Ruslan Gonzalez](https://x.com/ruslanguns)
