@@ -3,10 +3,10 @@ async function waitFor(selector, text = '') {
   const end = Date.now() + 4000
   do {
     const element = document.querySelector(selector)
-    if (element?.innerText.includes(text)) return element
+    if (element?.textContent.includes(text)) return element
     await new Promise((resolve) => requestAnimationFrame(resolve))
   } while (Date.now() < end)
-  throw new Error(`Missing ${selector} ${text} in ${document.body.innerText}`)
+  throw new Error(`Missing ${selector} ${text} in ${document.body.textContent}`)
 }
 
 async function edit(name, key) {
