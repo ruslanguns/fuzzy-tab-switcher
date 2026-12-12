@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** December 13, 2025
+**Last Updated:** December 12, 2026
 
 ## 1. Overview
 
@@ -16,9 +16,9 @@
 
 ### Storage (`browser.storage.local`)
 
-- **What:** The Extension stores user preferences (e.g., theme settings) and a local history of tab access times.
+- **What:** The Extension stores display and search preferences, including domain names and aliases you enter in Settings, and a local history of tab access times.
 - **Why:**
-  - To persist your configuration (Light/Dark mode).
+  - To apply your chosen theme, language, layout, search scope, exclusions, aliases, and keyboard navigation. Restore defaults in Settings to clear these preferences.
   - To enable the "Quick Switch" feature (switching to the previously active tab) and to sort search results by "Most Recently Used" (MRU).
 - **Privacy:** This data is stored locally in your browser profile. It remains on your device and is not accessible to anyone else.
 

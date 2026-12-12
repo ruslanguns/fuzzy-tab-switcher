@@ -6,12 +6,15 @@ function prepareField(text: string) {
   return { text, lower: text.toLowerCase() }
 }
 
-function displayUrl(url: string) {
+function prepareUrl(url: string) {
   try {
     const { hostname, pathname, search } = new URL(url)
-    return `${hostname}${pathname}${search}`
+    return {
+      ...prepareField(`${hostname}${pathname}${search}`),
+      hostname: hostname.replace(/\.$/, ''),
+    }
   } catch {
-    return url
+    return { ...prepareField(url), hostname: '' }
   }
 }
 
@@ -19,7 +22,7 @@ export function prepareTab<T extends SearchTab>(tab: T) {
   return {
     tab,
     title: prepareField(tab.title ?? ''),
-    url: prepareField(displayUrl(tab.url ?? '')),
+    url: prepareUrl(tab.url ?? ''),
   }
 }
 
@@ -102,6 +105,7 @@ export function searchTabs<T extends SearchTab>(
           titleMatch,
           urlMatch,
           displayUrl: url.text,
+          hostname: url.hostname,
           score: Math.max(titleMatch?.score ?? 0, (urlMatch?.score ?? 0) * 1.5),
           lastAccess: tab.id == null ? 0 : (history[tab.id] ?? 0),
         },

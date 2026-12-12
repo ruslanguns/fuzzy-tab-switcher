@@ -37,7 +37,19 @@ Press <kbd>Alt</kbd>+<kbd>K</kbd>, type a few letters, hit <kbd>Enter</kbd>. Wor
 | <kbd>Enter</kbd>                            | Go to the selected tab         |
 | <kbd>Esc</kbd>                              | Close                          |
 
-In Safari on macOS they are <kbd>⌘</kbd>+<kbd>K</kbd> and <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>. You can change them in your browser's extension shortcut settings.
+In Safari on macOS they are <kbd>⌘</kbd>+<kbd>K</kbd> and <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>. If a shortcut conflicts with another app, click the toolbar icon and choose **Settings → Keyboard → Manage shortcuts**. In Chrome and Firefox, this opens the browser's shortcut editor. Select Fuzzy Tab Switcher, assign an available combination, then reopen the popup to check it. In Safari 26 or later, use **Safari → Settings → Extensions**.
+
+The popup shows **Not assigned** for an empty shortcut and **Unavailable** when the browser does not report a command. Keep the toolbar icon accessible if you clear the shortcut that opens the popup.
+
+## Settings
+
+Open **Settings** from the footer. Press **Esc** to return to the same search.
+
+- **Appearance** controls the theme, popup language, row density, URLs, site icons, audio indicators and shortcut hints. Hiding URLs keeps them searchable.
+- **Search** chooses which windows to include and how to order the initial list. Add an alias such as `gh` for `github.com` and type `gh` to see just that domain and its subdomains. Exclusions take precedence over aliases.
+- **Keyboard** shows the browser's assignments. Turn off Tab navigation to reach Settings directly with Tab and use the arrow keys to navigate results.
+
+Preferences are saved locally. Restoring defaults also clears aliases and exclusions after confirmation. It leaves browser shortcuts and recent tab activity intact.
 
 ## Install
 
@@ -66,7 +78,7 @@ npm run build:chrome   # or build:firefox / build:safari → dist/<browser>
 
 Run `npm run check` for Biome, strict TypeScript checks on migrated modules and Vitest. Run `npm run bench` to measure search time on synthetic tab sets without rendering.
 
-For the Chromium keyboard and accessibility checks, run `npx playwright install chromium` once, then `npm run test:browser`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium binary. The tests open the built popup page in an isolated profile, exercise English and Spanish in both themes and run axe. They do not cover native extension shortcuts or screen readers.
+For the Chromium keyboard and accessibility checks, run `npx playwright install chromium` once, then `npm run test:browser`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium binary. The tests open the built popup page in an isolated profile, exercise English and Spanish in both themes and run axe. They also check the shortcut settings link, 200% text sizing, forced colors and English fallback with right-to-left titles. They do not cover native extension shortcuts or screen readers.
 
 The browser selects translations from `public/_locales` with English as the fallback. Keep message keys and placeholders in sync when adding text.
 

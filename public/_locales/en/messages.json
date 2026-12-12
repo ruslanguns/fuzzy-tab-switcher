@@ -2,6 +2,9 @@
   "language": {
     "message": "en"
   },
+  "direction": {
+    "message": "ltr"
+  },
   "description": {
     "message": "Find and switch between open tabs across all windows."
   },
@@ -71,14 +74,152 @@
     "message": "System"
   },
   "theme": {
-    "message": "Change theme. Current theme is $mode$.",
+    "message": "Theme"
+  },
+  "author": {
+    "message": "Created by"
+  },
+  "manageShortcuts": {
+    "message": "Manage shortcuts"
+  },
+  "unassigned": {
+    "message": "Not assigned"
+  },
+  "unavailable": {
+    "message": "Unavailable"
+  },
+  "chromiumShortcuts": {
+    "message": "Open the extensions manager and select Keyboard shortcuts. Choose a free shortcut for Fuzzy Tab Switcher."
+  },
+  "firefoxShortcuts": {
+    "message": "Open about:addons, select the gear icon and choose Manage Extension Shortcuts."
+  },
+  "safariShortcuts": {
+    "message": "In Safari 26 or later, open Safari → Settings → Extensions and select Fuzzy Tab Switcher to change shortcuts."
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "returnSearch": {
+    "message": "Back to search"
+  },
+  "appearance": {
+    "message": "Appearance"
+  },
+  "searchPrefs": {
+    "message": "Search"
+  },
+  "keyboard": {
+    "message": "Keyboard"
+  },
+  "displayLanguage": {
+    "message": "Language"
+  },
+  "auto": {
+    "message": "Browser default"
+  },
+  "compact": {
+    "message": "Compact rows"
+  },
+  "showUrls": {
+    "message": "Show URLs"
+  },
+  "showIcons": {
+    "message": "Show site icons"
+  },
+  "showIndicators": {
+    "message": "Show audio indicators"
+  },
+  "showShortcuts": {
+    "message": "Show shortcuts in the footer"
+  },
+  "scope": {
+    "message": "Search in"
+  },
+  "all": {
+    "message": "All windows"
+  },
+  "current": {
+    "message": "Current window"
+  },
+  "order": {
+    "message": "Initial order"
+  },
+  "recent": {
+    "message": "Most recent first"
+  },
+  "browser": {
+    "message": "Tab order"
+  },
+  "tabNavigation": {
+    "message": "Move through results with Tab"
+  },
+  "aliasTitle": {
+    "message": "Search aliases"
+  },
+  "aliasHelp": {
+    "message": "Type an alias to show only tabs from that domain and its subdomains."
+  },
+  "domain": {
+    "message": "Domain"
+  },
+  "alias": {
+    "message": "Alias"
+  },
+  "excludeTitle": {
+    "message": "Excluded domains"
+  },
+  "excludeHelp": {
+    "message": "Hide matching tabs and subdomains from this list."
+  },
+  "add": {
+    "message": "Add"
+  },
+  "remove": {
+    "message": "Remove $item$",
     "placeholders": {
-      "mode": {
+      "item": {
         "content": "$1"
       }
     }
   },
-  "author": {
-    "message": "Created by"
+  "invalidDomain": {
+    "message": "Enter a valid domain without a path."
+  },
+  "duplicate": {
+    "message": "That entry already exists."
+  },
+  "addAlias": {
+    "message": "Enter a single word for the alias."
+  },
+  "restore": {
+    "message": "Restore defaults"
+  },
+  "confirmReset": {
+    "message": "Reset preferences, aliases and exclusions? Browser shortcuts will stay the same."
+  },
+  "confirm": {
+    "message": "Reset"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "ready": {
+    "message": "Local settings"
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "saveError": {
+    "message": "Unable to save changes."
+  },
+  "readError": {
+    "message": "Unable to load settings."
+  },
+  "keyboardHelp": {
+    "message": "If a shortcut is in use, choose a different combination in your browser and reopen the switcher."
   }
 }

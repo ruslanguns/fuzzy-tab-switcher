@@ -1,75 +1,30 @@
 import { useSignal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import browser from 'webextension-polyfill'
-import { CMD_QUICK_SWITCH } from '../../constants'
+import { matchesShortcut } from '../../core/shortcuts'
 import { useHistory } from '../../hooks/useHistory'
 import { useNavigation } from '../../hooks/useNavigation'
+import { usePreferences } from '../../hooks/usePreferences'
+import { useShortcuts } from '../../hooks/useShortcuts'
 import { useTabs } from '../../hooks/useTabs'
-import { useTheme } from '../../hooks/useTheme'
 import { t } from '../../i18n'
 import { CommandHelp } from './CommandHelp'
 import { Search } from './Search'
+import { Settings } from './Settings'
 import { TabList } from './TabList'
-
-const matchesShortcut = (event, shortcut) => {
-  if (!shortcut) return false
-
-  const normalizedShortcut = shortcut
-    .replace('⌘', 'Command')
-    .replace('⌥', 'Alt')
-    .replace('⇧', 'Shift')
-    .replace('⌃', 'Ctrl')
-
-  const parts = normalizedShortcut.includes('+')
-    ? normalizedShortcut.split('+')
-    : normalizedShortcut.match(/(Command|Alt|Shift|Ctrl)|./g) || []
-
-  const key = parts[parts.length - 1]?.toLowerCase()
-  if (event.key.toLowerCase() !== key) return false
-
-  const modifiers = {
-    Command: event.metaKey,
-    Alt: event.altKey,
-    Shift: event.shiftKey,
-    Ctrl: event.ctrlKey,
-  }
-
-  return Object.entries(modifiers).every(
-    ([mod, isPressed]) => parts.includes(mod) === isPressed,
-  )
-}
 
 export function App() {
   const query = useSignal('')
-  const shortcuts = useSignal({})
+  const shortcuts = useShortcuts()
   const switchFailed = useSignal(false)
-  useEffect(() => {
-    let mounted = true
-    Promise.all([browser.commands.getAll(), browser.runtime.getPlatformInfo()])
-      .then(([commands, info]) => {
-        if (!mounted) return
-        const find = (name) =>
-          commands.find((command) => command.name === name)?.shortcut
-        shortcuts.value = {
-          toggle: find('_execute_action'),
-          quickSwitch: find(CMD_QUICK_SWITCH),
-          isMac: info.os === 'mac',
-        }
-      })
-      .catch(() => {
-        shortcuts.value = {}
-      })
-    return () => {
-      mounted = false
-    }
-  }, [])
-
   const history = useHistory()
-  const { theme, toggleTheme } = useTheme()
+  const { preferences, status, change } = usePreferences()
+  const settingsOpen = useSignal(false)
 
   const { filteredResults, isLoading, failed, currentWindowId } = useTabs(
     query,
     history,
+    preferences,
   )
 
   const switchTab = async (item) => {
@@ -90,29 +45,35 @@ export function App() {
   const { selectedIndex, selectIndex, resetSelection, handleKeyDown } =
     useNavigation(filteredResults, switchTab)
 
-  const onKeyDown = (e) => {
-    if (e.isComposing) return
-    if (e.key === 'Escape') {
-      window.close()
-      return
+  useEffect(() => {
+    const close = (event) => {
+      if (event.isComposing || event.defaultPrevented) return
+      if (
+        event.key === 'Escape' ||
+        matchesShortcut(event, shortcuts.value.toggle)
+      ) {
+        event.preventDefault()
+        if (event.key === 'Escape' && settingsOpen.value)
+          settingsOpen.value = false
+        else window.close()
+      }
     }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
 
-    if (matchesShortcut(e, shortcuts.value.toggle)) {
-      e.preventDefault()
-      window.close()
-      return
-    }
-
-    handleKeyDown(e)
+  const onKeyDown = (event) => {
+    if (event.key === 'Tab' && !preferences.value.tabNavigation) return
+    if (!event.isComposing && !event.defaultPrevented) handleKeyDown(event)
   }
 
-  if (isLoading.value) {
+  if (isLoading.value || status.value === 'loading') {
     return <output class='p-4 text-muted-foreground'>{t('loading')}</output>
   }
-  if (failed.value) {
+  if (failed.value || status.value === 'readError') {
     return (
       <div role='alert' class='p-4'>
-        {t('loadError')}{' '}
+        {t(failed.value ? 'loadError' : 'readError')}{' '}
         <button
           type='button'
           class='underline'
@@ -123,6 +84,18 @@ export function App() {
       </div>
     )
   }
+  if (settingsOpen.value)
+    return (
+      <Settings
+        preferences={preferences.value}
+        change={change}
+        status={status.value}
+        shortcuts={shortcuts.value}
+        onBack={() => {
+          settingsOpen.value = false
+        }}
+      />
+    )
   const results = filteredResults.value
   const selected = results[selectedIndex.value]
   return (
@@ -145,14 +118,17 @@ export function App() {
       )}
       <TabList
         results={results}
+        preferences={preferences.value}
         selectedIndex={selectedIndex.value}
         onSelect={switchTab}
         onHover={selectIndex}
       />
       <CommandHelp
         shortcuts={shortcuts.value}
-        theme={theme.value}
-        onToggleTheme={toggleTheme}
+        showShortcuts={preferences.value.showShortcuts}
+        onSettings={() => {
+          settingsOpen.value = true
+        }}
       />
     </main>
   )

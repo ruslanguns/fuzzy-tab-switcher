@@ -20,7 +20,7 @@ async function assertHistory(worker, windowId, current, previous) {
 
 const extension = resolve('dist/chrome')
 
-for (const locale of ['en', 'es']) {
+for (const locale of ['en', 'es', 'ar']) {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -28,7 +28,7 @@ for (const locale of ['en', 'es']) {
     locale,
     env: {
       ...process.env,
-      LANG: locale === 'es' ? 'es_ES.UTF-8' : 'en_US.UTF-8',
+      LANG: `${{ en: 'en_US', es: 'es_ES', ar: 'ar_SA' }[locale]}.UTF-8`,
     },
     args: [
       `--disable-extensions-except=${extension}`,
@@ -80,11 +80,55 @@ for (const locale of ['en', 'es']) {
     await input.waitFor()
     const label =
       locale === 'es' ? 'Buscar pestañas abiertas' : 'Search open tabs'
-    assert.equal(await page.locator('html').getAttribute('lang'), locale)
+    assert.equal(
+      await page.locator('html').getAttribute('lang'),
+      locale === 'es' ? 'es' : 'en',
+    )
     assert.equal(await input.getAttribute('aria-label'), label)
     await page.waitForFunction(() =>
       document.activeElement?.matches('[role=combobox]'),
     )
+    const settings = page.getByRole('button', {
+      name: locale === 'es' ? 'Configuración' : 'Settings',
+    })
+    await settings.waitFor()
+    await page.waitForFunction(
+      () => document.querySelectorAll('kbd').length >= 5,
+    )
+    if (locale === 'ar') {
+      const language = await page.evaluate(() => chrome.i18n.getUILanguage())
+      assert.match(language, /^ar/)
+      assert.equal(await page.locator('html').getAttribute('dir'), 'ltr')
+      const longTitle = `${'إدارة المشروع '.repeat(24)}Project`
+      await context
+        .pages()
+        .find((tab) => tab.url() === 'https://design.test/')
+        .evaluate((text) => {
+          document.title = text
+        }, longTitle)
+      await input.fill('المشروع')
+      const row = page.getByRole('option')
+      await row.waitFor()
+      assert.equal(
+        await row
+          .locator('[dir=auto]')
+          .evaluate((el) => getComputedStyle(el).direction),
+        'rtl',
+      )
+      assert.equal(
+        await row
+          .locator('[dir=ltr]')
+          .evaluate((el) => getComputedStyle(el).direction),
+        'ltr',
+      )
+      assert.ok((await row.innerText()).includes(longTitle))
+      if (process.env.FTS_SCREENSHOTS)
+        await page
+          .locator('main')
+          .screenshot({ path: 'output/playwright/rtl.png' })
+      console.log('Arabic title and English fallback passed')
+      continue
+    }
     await input.fill('proj')
     const options = page.getByRole('option')
     await options.nth(2).waitFor()
@@ -106,7 +150,9 @@ for (const locale of ['en', 'es']) {
     await input.press('Tab')
     assert.ok(
       await page
-        .getByRole('button')
+        .getByRole('button', {
+          name: locale === 'es' ? 'Configuración' : 'Settings',
+        })
         .evaluate((el) => el === document.activeElement),
     )
     await page.keyboard.press('Shift+Tab')
@@ -150,27 +196,65 @@ for (const locale of ['en', 'es']) {
         (dark) => document.documentElement.classList.contains('dark') === dark,
         colorScheme === 'dark',
       )
-      const violations = await page.evaluate(async () => {
-        const { violations } = await window.axe.run(document, {
-          runOnly: {
-            type: 'tag',
-            values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
-          },
-        })
-        return violations.map((v) => [
-          v.id,
-          v.nodes.map((n) => [n.target, n.failureSummary]),
-        ])
-      })
-      assert.deepEqual(violations, [])
+      await checkAccessibility(page)
       if (process.env.FTS_SCREENSHOTS)
         await page.locator('main').screenshot({
           path: `output/playwright/${locale}-${colorScheme}.png`,
         })
     }
+    await input.dispatchEvent('keydown', {
+      key: 'ArrowDown',
+      isComposing: true,
+    })
+    await input.dispatchEvent('keydown', { key: 'Tab', ctrlKey: true })
+    await checkSelected(0)
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+    const selectedStyle = await options.first().evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.outlineStyle, style.transitionDuration]
+    })
+    assert.deepEqual(selectedStyle, ['solid', '0s'])
+    await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 320, height: 480 })
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    if (process.env.FTS_SCREENSHOTS)
+      await page
+        .locator('main')
+        .screenshot({ path: `output/playwright/${locale}-zoom.png` })
+    assert.ok((await input.boundingBox()).width > 160)
+    assert.ok((await page.getByRole('listbox').boundingBox()).height > 90)
+    await settings.scrollIntoViewIfNeeded()
+    assert.ok(await settings.isVisible())
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = ''
+    })
+    await page.setViewportSize({ width: 500, height: 600 })
     await input.fill('zzzzzzz')
     assert.equal(await input.getAttribute('aria-activedescendant'), null)
     assert.equal(await input.getAttribute('aria-expanded'), 'false')
+    await input.press('Tab')
+    assert.ok(await settings.evaluate((el) => el === document.activeElement))
+    await page.keyboard.press('Enter')
+    await checkSettings(page, locale)
+    const [manager] = await Promise.all([
+      context.waitForEvent('page'),
+      page
+        .getByRole('button', {
+          name: locale === 'es' ? 'Configurar atajos' : 'Manage shortcuts',
+        })
+        .click(),
+    ])
+    await manager.waitForURL('chrome://extensions/shortcuts')
+    await manager.close()
+    await page.bringToFront()
+    await page.keyboard.press('Escape')
     await input.fill('issues')
     await checkSelected(0)
     await Promise.all([page.waitForEvent('close'), page.keyboard.down('Enter')])
@@ -184,4 +268,117 @@ for (const locale of ['en', 'es']) {
   } finally {
     await context.close()
   }
+}
+
+async function checkAccessibility(page) {
+  const violations = await page.evaluate(async () => {
+    const { violations } = await window.axe.run(document, {
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      },
+    })
+    return violations.map((v) => [
+      v.id,
+      v.nodes.map((n) => [n.target, n.failureSummary]),
+    ])
+  })
+  assert.deepEqual(violations, [])
+}
+
+async function checkSettings(page, locale) {
+  const es = locale === 'es'
+  const button = (en, spanish) =>
+    page.getByRole('button', { name: es ? spanish : en, exact: true })
+  const settings = button('Settings', 'Configuración')
+  const back = button('Back to search', 'Volver al buscador')
+  const screen = async (name) => {
+    await checkAccessibility(page)
+    if (process.env.FTS_SCREENSHOTS)
+      await page
+        .locator('main')
+        .screenshot({ path: `output/playwright/${locale}-${name}.png` })
+  }
+  await back.waitFor()
+  await page.waitForFunction(() => document.activeElement?.tagName === 'BUTTON')
+  await screen('appearance')
+  await page.setViewportSize({ width: 320, height: 480 })
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  )
+  await page.locator('input[name=showShortcuts]').scrollIntoViewIfNeeded()
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = ''
+  })
+  await page.setViewportSize({ width: 500, height: 600 })
+  await page.locator('input[value=light] + span').click()
+  await page.waitForFunction(() =>
+    document.documentElement.classList.contains('light'),
+  )
+  await page.locator('select[name=language]').selectOption(es ? 'en' : 'es')
+  await page.waitForFunction(
+    (lang) => document.documentElement.lang === lang,
+    es ? 'en' : 'es',
+  )
+  await page.locator('select[name=language]').selectOption('auto')
+  await page.locator('input[name=compact]').check()
+  if (process.env.FTS_SCREENSHOTS) {
+    await back.click()
+    await page.getByRole('combobox').fill('project')
+    await page
+      .locator('main')
+      .screenshot({ path: `output/playwright/${locale}-compact.png` })
+    await page.getByRole('combobox').fill('zzzzzzz')
+    await settings.click()
+  }
+  await page.locator('input[name=showUrls]').uncheck()
+  await button('Search', 'Búsqueda').click()
+  const forms = page.getByRole('form')
+  await forms.first().getByRole('textbox').first().fill('bug')
+  await forms.first().getByRole('textbox').last().fill('issues.test')
+  await forms.first().getByRole('button').first().click()
+  await forms.last().getByRole('textbox').fill('docs.test')
+  await forms.last().getByRole('button').first().click()
+  await page.getByText('docs.test', { exact: true }).waitFor()
+  await screen('search')
+  await page.keyboard.press('Escape')
+  const input = page.getByRole('combobox')
+  await input.waitFor()
+  assert.equal(await input.inputValue(), 'zzzzzzz')
+  await input.fill('proj')
+  const options = page.getByRole('option')
+  assert.equal(await options.count(), 2)
+  assert.equal(await options.first().locator('[dir=ltr]').count(), 0)
+  await input.fill('bug')
+  assert.equal(await options.count(), 1)
+  assert.match(await options.first().innerText(), /issues/)
+  await page.reload()
+  await page.evaluate(axe.source)
+  await input.fill('bug')
+  await options.first().waitFor()
+  assert.match(await options.first().innerText(), /issues/)
+  assert.equal(await options.first().locator('[dir=ltr]').count(), 0)
+  await settings.click()
+  await button('Restore defaults', 'Restablecer ajustes').click()
+  await button('Cancel', 'Cancelar').waitFor()
+  await page.keyboard.press('Escape')
+  await button('Restore defaults', 'Restablecer ajustes').waitFor()
+  assert.ok(await page.locator('input[name=compact]').isChecked())
+  await button('Restore defaults', 'Restablecer ajustes').click()
+  await button('Reset', 'Restablecer').click()
+  assert.ok(await page.locator('input[name=showUrls]').isChecked())
+  await button('Keyboard', 'Teclado').click()
+  await screen('keyboard')
+  await page.locator('input[name=tabNavigation]').uncheck()
+  await back.click()
+  await page.getByRole('combobox').fill('project')
+  await page.getByRole('combobox').press('Tab')
+  assert.ok(await settings.evaluate((el) => el === document.activeElement))
+  await settings.click()
+  await button('Keyboard', 'Teclado').click()
 }
