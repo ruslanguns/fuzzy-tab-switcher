@@ -23,11 +23,11 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/setup-js@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/setup-js@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           node: '24'
       - id: plan
-        uses: ruslanguns/ci-templates/pr-check@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+        uses: ruslanguns/ci-templates/pr-check@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           workflows: 'true'
           base: ${{ github.event.pull_request.base.sha }}
@@ -36,7 +36,7 @@ jobs:
       - if: contains(steps.plan.outputs.groups, 'browsers') || contains(steps.plan.outputs.groups, 'catalog')
         run: npx --no-install playwright install --with-deps chromium
       - if: steps.plan.outputs.groups != '[]'
-        uses: ruslanguns/ci-templates/pr-tests@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+        uses: ruslanguns/ci-templates/pr-tests@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           base: ${{ github.event.pull_request.base.sha }}
 
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/setup-js@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/setup-js@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           node: '24'
       - run: npm ci --no-fund --no-audit

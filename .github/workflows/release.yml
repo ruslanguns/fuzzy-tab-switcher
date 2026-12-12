@@ -41,12 +41,12 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/candidate@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
-      - uses: ruslanguns/ci-templates/plan@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/candidate@1df013cfe926f2d0f73e9b02432ad15a0d939eef
+      - uses: ruslanguns/ci-templates/plan@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           runner-minutes: '{"ubuntu-24.04":10}'
           artifact-mib: 2
-      - uses: ruslanguns/ci-templates/setup-js@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/setup-js@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           node: '24'
       - id: source
@@ -62,7 +62,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: HUSKY=0 npm ci --no-fund --no-audit
       - run: npm run release && npm run lint:firefox
-      - uses: ruslanguns/ci-templates/webextension@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/webextension@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         id: verified
         with:
           version: ${{ steps.source.outputs.version }}
@@ -79,7 +79,7 @@ jobs:
           cp "$CHECKSUMS" bundle/checksums.txt
           mv fuzzy-tab-switcher-v*.zip bundle/
       - if: inputs.destination != 'verify'
-        uses: ruslanguns/ci-templates/artifact@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+        uses: ruslanguns/ci-templates/artifact@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           name: extensions
           path: bundle/*
@@ -101,7 +101,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/candidate@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/candidate@1df013cfe926f2d0f73e9b02432ad15a0d939eef
       - name: Check release history
         run: |
           if git show-ref --verify --quiet "refs/tags/$TAG"; then exit 1; fi
@@ -119,7 +119,7 @@ jobs:
           configuration: .github/release-changelog-config.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: ruslanguns/ci-templates/release-extension@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/release-extension@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           prefix: fuzzy-tab-switcher
           version: ${{ needs.package.outputs.version }}

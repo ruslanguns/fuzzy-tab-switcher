@@ -11,7 +11,13 @@ Start with the exact commit tested on Chrome, Firefox and Safari. Check Actions 
 
 The release has ten combined Linux timeout minutes and at most 2 MiB of temporary files for one day. [Store delivery](../.github/workflows/stores.yml) adds up to three Linux minutes per destination. Use its `status` mode to check progress or `submit` for one failed store. Check the original submission first. Store review runs outside Actions.
 
-## One-time setup
+## Check Chrome access without a stored key
+
+Link the publisher service account and restrict Google federation to this repository's manual `stores.yml` workflow on `main` in the protected `chrome` environment. In that environment, set variables `CHROME_WIF_PROVIDER` and `CHROME_SERVICE_ACCOUNT`, plus secret `CHROME_PUBLISHER_ID`.
+
+Run **Extension stores** on `main` with a known published version, mode `chrome-oidc-status`, target `chrome` and confirmed allowance. Expect `published` for the live version. Only this job requests a five-minute read-only token. It uses up to three Linux minutes, uploads nothing and never falls back to JSON.
+
+## One-time setup for delivery
 
 - **Chrome** — authorize the service account on the existing listing. In the `chrome` environment set variable `CHROME_PUBLISHER_ID` and secret `CHROME_SERVICE_ACCOUNT_JSON`. The Chrome Web Store also serves Brave.
 - **Firefox** — set `AMO_ISSUER` and `AMO_SECRET` as secrets in `firefox`. Reviewers receive the tagged source. To reproduce, use Node 24, run `npm ci`, then `npm run package:firefox` on Linux with zip installed.

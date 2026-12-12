@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/setup-js@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/setup-js@1df013cfe926f2d0f73e9b02432ad15a0d939eef
         with:
           node: '24'
       - run: HUSKY=0 npm ci --no-fund --no-audit
