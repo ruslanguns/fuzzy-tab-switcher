@@ -40,7 +40,7 @@ jobs:
       group: store-chrome
       cancel-in-progress: false
     steps:
-      - uses: ruslanguns/ci-templates/setup-js@1df013cfe926f2d0f73e9b02432ad15a0d939eef
+      - uses: ruslanguns/ci-templates/setup-js@2580462ee38b8c044c2ee283183f4a735bc36aff
         with:
           node: '24'
       - id: identity
@@ -53,7 +53,7 @@ jobs:
           token_format: access_token
           access_token_lifetime: 300s
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore.readonly
-      - uses: ruslanguns/ci-templates/publish-extension@1df013cfe926f2d0f73e9b02432ad15a0d939eef
+      - uses: ruslanguns/ci-templates/publish-extension@2580462ee38b8c044c2ee283183f4a735bc36aff
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
@@ -85,10 +85,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/setup-js@1df013cfe926f2d0f73e9b02432ad15a0d939eef
+      - uses: ruslanguns/ci-templates/setup-js@2580462ee38b8c044c2ee283183f4a735bc36aff
         with:
           node: '24'
-      - uses: ruslanguns/ci-templates/publish-extension@1df013cfe926f2d0f73e9b02432ad15a0d939eef
+      - uses: ruslanguns/ci-templates/publish-extension@2580462ee38b8c044c2ee283183f4a735bc36aff
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'

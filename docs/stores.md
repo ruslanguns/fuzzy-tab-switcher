@@ -22,7 +22,17 @@ Run **Extension stores** on `main` with a known published version, mode `chrome-
 - **Chrome** — authorize the service account on the existing listing. In the `chrome` environment set variable `CHROME_PUBLISHER_ID` and secret `CHROME_SERVICE_ACCOUNT_JSON`. The Chrome Web Store also serves Brave.
 - **Firefox** — set `AMO_ISSUER` and `AMO_SECRET` as secrets in `firefox`. Reviewers receive the tagged source. To reproduce, use Node 24, run `npm ci`, then `npm run package:firefox` on Linux with zip installed.
 - **GitHub** — keep the release key in `DEFAULT` and the matching armored public key in `EXTENSION_PUBLIC_KEY`. Test both store lookups with `status` before setting repository variable `STORES_READY=true`.
-- **Safari** — on a trusted Mac configure Xcode signing for your existing app, installer certificate, fastlane and the [App Store Connect API key](https://docs.fastlane.tools/app-store-connect-api/). Export `ASC_KEY_PATH` (absolute fastlane JSON path), `APPLE_TEAM_ID` and `SAFARI_BUNDLE_ID`. Import the trusted public release key into GPG. Verify the app name and identifiers before first use.
+- **Safari** — on a trusted Mac configure Xcode signing for the app and extension, Mac Installer Distribution, fastlane and the [App Store Connect API key](https://docs.fastlane.tools/app-store-connect-api/). Export `ASC_KEY_PATH` (absolute fastlane JSON path) and `APPLE_TEAM_ID`. Import the trusted public release key into GPG. Verify the listing for `dev.ruso.FuzzyTabSwitcher`.
+
+## Check Safari from Linux or macOS
+
+For a read-only check with Node 24 and pass, omit `ASC_KEY_PATH`. Replace the example prefix with the one containing `issuer-id`, `distribution/key-id` and `distribution/private-key`. Keep the administration key separate.
+
+```sh
+ASC_PASS_PREFIX=example/apple bash scripts/distribute.sh status 1.0
+```
+
+`draft` means the matching version is in preparation. `blocked` means another draft exists. Align that version with the candidate before starting delivery. This lookup never uploads a build.
 
 ## Run from the Mac
 
