@@ -87,3 +87,25 @@ it('only changes the initial order when configured', () => {
   expect(findTabs(tabs, '', history, prefs)[0].tab.id).toBe(1)
   expect(findTabs(tabs, 'Manual', history, prefs)[0].tab.id).toBe(2)
 })
+
+it('migrates the former action shortcut and preserves tab navigation and custom keys', () => {
+  const saved = (value: object) => loadPreferences({ fts_preferences: value })
+  expect(
+    saved({ bindings: { actions: 'Ctrl+Period' }, tabNavigation: false }),
+  ).toMatchObject({ tabMode: 'actions', bindings: { actions: '' } })
+  expect(
+    saved({ bindings: { actions: 'Ctrl+Period' }, tabNavigation: true }),
+  ).toMatchObject({
+    tabMode: 'tabResults',
+    bindings: { actions: 'Ctrl+Period' },
+  })
+  expect(saved({ bindings: { actions: 'Alt+J' } })).toMatchObject({
+    tabMode: 'tabControls',
+    bindings: { actions: 'Alt+J' },
+  })
+  expect(
+    saved({ tabMode: 'actions', bindings: { actions: 'Ctrl+Period' } }).bindings
+      .actions,
+  ).toBe('Ctrl+Period')
+  expect(saved({ tabMode: 'tabControls' }).tabMode).toBe('tabControls')
+})

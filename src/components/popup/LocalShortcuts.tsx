@@ -41,6 +41,10 @@ export function LocalShortcuts({ preferences, change, shortcuts, mac }: Props) {
       <h2 class='font-semibold'>{t('localKeys')}</h2>
       <p class='my-2 text-xs text-muted-foreground'>{t('localHelp')}</p>
       {actions.map((key) => {
+        const label =
+          key === 'actions' && preferences.tabMode === 'actions'
+            ? t('alternateActions')
+            : t(key)
         const active = recording.value === key
         const combo = preferences.bindings[key]
         return (
@@ -48,11 +52,11 @@ export function LocalShortcuts({ preferences, change, shortcuts, mac }: Props) {
             key={key}
             class='flex flex-wrap items-center justify-between gap-2 py-1'
           >
-            <span>{t(key)}</span>
+            <span>{label}</span>
             <button
               type='button'
               class='rounded-md bg-muted px-3 py-1.5 text-xs'
-              aria-label={`${t(key)} · ${active ? t('recording') : combo || t('unassigned')}`}
+              aria-label={`${label} · ${active ? t('recording') : combo || t('unassigned')}`}
               aria-pressed={active}
               onClick={(event) => {
                 event.currentTarget.focus()

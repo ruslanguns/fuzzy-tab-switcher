@@ -1,5 +1,5 @@
 import {
-  AudioIcon,
+  ActionIcon,
   BackIcon,
   EnterIcon,
   SearchIcon,
@@ -27,15 +27,22 @@ const palette = [
   'primary',
   'primary-foreground',
   'selection',
+  'selection-edge',
+  'playing',
+  'silenced',
   'match',
   'border',
+  'control-border',
   'ring',
 ]
 const icons = {
   search: SearchIcon,
   settings: SettingsIcon,
   returnSearch: BackIcon,
-  audible: AudioIcon,
+  pinned: () => <ActionIcon action='pinned' />,
+  muted: () => <ActionIcon action='muted' />,
+  audible: () => <ActionIcon action='audio' />,
+  sleeping: () => <ActionIcon action='sleeping' />,
   select: EnterIcon,
 } as const
 

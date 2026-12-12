@@ -1,5 +1,7 @@
 {
-  "confirmDelete": { "message": "Confirmar eliminación" },
+  "confirmDelete": {
+    "message": "Confirmar eliminación"
+  },
   "language": {
     "message": "es"
   },
@@ -21,8 +23,11 @@
   "results": {
     "message": "Pestañas abiertas"
   },
+  "searchHint": {
+    "message": "Buscar pestañas…"
+  },
   "instructions": {
-    "message": "Usa las flechas para seleccionar una pestaña, Intro para abrirla y Escape para cerrar."
+    "message": "Usa las flechas para elegir y pulsa Intro para abrir. Escribe : para filtrar o > para ver acciones. Esc vuelve atrás."
   },
   "loading": {
     "message": "Cargando pestañas…"
@@ -129,7 +134,7 @@
     "message": "Mostrar iconos de sitios"
   },
   "showIndicators": {
-    "message": "Mostrar indicadores de audio"
+    "message": "Mostrar iconos de estado de las pestañas"
   },
   "showShortcuts": {
     "message": "Mostrar atajos en el pie"
@@ -151,9 +156,6 @@
   },
   "browser": {
     "message": "Orden de pestañas"
-  },
-  "tabNavigation": {
-    "message": "Recorrer resultados con Tab"
   },
   "aliasTitle": {
     "message": "Alias de búsqueda"
@@ -332,7 +334,7 @@
     "message": "Filtros"
   },
   "filterHelp": {
-    "message": "Combina filtros y palabras en cualquier orden. Usa ! para excluir una palabra. Ctrl o ⌘ + clic marca pestañas."
+    "message": "Pestañas tras aplicar el cambio"
   },
   "audio": {
     "message": "Con sonido"
@@ -350,7 +352,7 @@
     "message": "Otras ventanas"
   },
   "sleeping": {
-    "message": "Descargada de memoria"
+    "message": "En reposo"
   },
   "duplicates": {
     "message": "Duplicadas"
@@ -474,5 +476,101 @@
   },
   "recording": {
     "message": "Pulsa las teclas…"
+  },
+  "navigate": {
+    "message": "Mover"
+  },
+  "goBack": {
+    "message": "Volver"
+  },
+  "choose": {
+    "message": "Elegir"
+  },
+  "findFilter": {
+    "message": "Buscar filtro o fuente…"
+  },
+  "findAction": {
+    "message": "Buscar acciones y filtros…"
+  },
+  "keyboardShortcuts": {
+    "message": "Atajos de teclado"
+  },
+  "findWindow": {
+    "message": "Buscar ventana…"
+  },
+  "noChoices": {
+    "message": "Sin coincidencias. Prueba otra palabra o pulsa Esc."
+  },
+  "applyFilter": {
+    "message": "Aplicar filtro"
+  },
+  "removeFilter": {
+    "message": "Quitar filtro"
+  },
+  "afterToggle": {
+    "message": "pestañas tras el cambio"
+  },
+  "clearFilterHelp": {
+    "message": "Pulsa Esc para quitar los filtros."
+  },
+  "refineSearch": {
+    "message": "Afinar búsqueda…"
+  },
+  "general": {
+    "message": "Más acciones"
+  },
+  "selectedTab": {
+    "message": "Pestaña seleccionada"
+  },
+  "recentTabs": {
+    "message": "Recientes"
+  },
+  "audioHelp": {
+    "message": "Pestañas que están reproduciendo sonido"
+  },
+  "mutedHelp": {
+    "message": "Pestañas con el sonido silenciado"
+  },
+  "pinnedHelp": {
+    "message": "Pestañas fijadas en la barra del navegador"
+  },
+  "hereHelp": {
+    "message": "Solo pestañas de la ventana actual"
+  },
+  "otherHelp": {
+    "message": "Pestañas abiertas en otra ventana"
+  },
+  "sleepingHelp": {
+    "message": "Pestañas inactivas que liberaron memoria"
+  },
+  "recentHelp": {
+    "message": "Pestañas usadas en los últimos siete días, de más a menos reciente"
+  },
+  "duplicatesHelp": {
+    "message": "Páginas abiertas más de una vez"
+  },
+  "bookmarksHelp": {
+    "message": "Buscar entre los marcadores guardados"
+  },
+  "historyHelp": {
+    "message": "Buscar páginas visitadas en los últimos siete días"
+  },
+  "sessionsHelp": {
+    "message": "Recuperar una pestaña cerrada recientemente"
+  },
+  "alternateActions": {
+    "message": "Acciones · atajo adicional"
+  },
+  "tabActionsHelp": {
+    "message": "Tab abre Acciones. Pulsa Tab otra vez para ir a Filtros."
+  },
+  "tabMode": {
+    "message": "Función de Tab"
+  },
+  "tabResults": {
+    "message": "Resultados"
+  },
+  "tabControls": {
+    "message": "Controles"
   }
 }

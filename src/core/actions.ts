@@ -11,7 +11,7 @@ export const filters = [
 export type Filter = (typeof filters)[number]
 
 export const bindings = {
-  actions: 'Ctrl+Period',
+  actions: '',
   markTab: 'Ctrl+Space',
   nextRecent: 'Ctrl+Down',
   previousRecent: 'Ctrl+Up',

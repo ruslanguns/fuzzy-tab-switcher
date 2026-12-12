@@ -2,6 +2,7 @@ import { useSignal } from '@preact/signals'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import type { Filter } from '../../core/actions'
 import { defaults, type Preferences } from '../../core/preferences'
+import { toggleFilter } from '../../core/query'
 import type { readShortcuts } from '../../core/shortcuts'
 import type { usePreferences } from '../../hooks/usePreferences'
 import { t } from '../../i18n'
@@ -33,7 +34,6 @@ const appearanceToggles = [
 ] as const
 type Toggle =
   | (typeof appearanceToggles)[number]
-  | 'tabNavigation'
   | 'wrapNavigation'
   | 'typos'
   | 'ignoreTracking'
@@ -71,6 +71,7 @@ export function Settings({
   )
   const choices = <
     K extends
+      | 'tabMode'
       | 'theme'
       | 'language'
       | 'scope'
@@ -97,20 +98,13 @@ export function Settings({
     <SettingToggle
       key={filter}
       name={filter}
-      label={`:${filter} · ${t(filter)}`}
+      label={filter === 'recent' ? t('recentTabs') : t(filter)}
       checked={preferences.initialFilters.includes(filter)}
-      onChange={(checked) => {
-        const previous = preferences.initialFilters.filter(
-          (v) =>
-            v !== filter &&
-            !(
-              checked &&
-              ((filter === 'here' && v === 'other') ||
-                (filter === 'other' && v === 'here'))
-            ),
-        )
-        change({ initialFilters: checked ? [...previous, filter] : previous })
-      }}
+      onChange={() =>
+        change({
+          initialFilters: toggleFilter(preferences.initialFilters, filter),
+        })
+      }
     />
   )
   const finishReset = (restore: boolean) => {
@@ -130,7 +124,7 @@ export function Settings({
     return () => document.removeEventListener('keydown', cancelReset)
   }, [confirming.value])
   return (
-    <main class='settings @container flex h-[524px] w-[500px] max-w-full flex-col overflow-y-auto bg-background text-sm text-foreground'>
+    <main class='popup settings @container h-(--popup-height) overflow-y-auto text-sm'>
       <header class='flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3 pb-2'>
         <button
           ref={back}
@@ -211,10 +205,11 @@ export function Settings({
                 shortcutControls={shortcutControls}
               />
             </div>
-            {toggle('tabNavigation')}
+            {choices('tabMode', ['actions', 'tabResults', 'tabControls'])}
             {toggle('wrapNavigation')}
             <p class='text-xs leading-relaxed text-muted-foreground'>
-              {t('instructions')}
+              {t('instructions')}{' '}
+              {preferences.tabMode === 'actions' && t('tabActionsHelp')}
             </p>
             <LocalShortcuts
               preferences={preferences}

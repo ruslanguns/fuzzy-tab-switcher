@@ -10,6 +10,7 @@ export function TabList({
   onHover,
   preferences,
   source,
+  hasFilters,
   marked,
   onMark,
 }) {
@@ -17,13 +18,14 @@ export function TabList({
   const activeId = results[selectedIndex]?.tab.id
   const first = useSignal(0)
   const virtual = results.length > 100
+  // Row pitch in rem, including the 0.125rem gap between options.
   const height = preferences.compact
     ? preferences.showUrls
-      ? 3
-      : 2.25
+      ? 2.75
+      : 2.125
     : preferences.showUrls
-      ? 3.75
-      : 3.375
+      ? 3.125
+      : 2.625
   const start = virtual ? Math.min(first.value, results.length - 40) : 0
   const indices = Array.from(
     { length: virtual ? 40 : results.length },
@@ -46,19 +48,16 @@ export function TabList({
         marked={marked?.has(result.tab.id)}
         position={index + 1}
         size={results.length}
-        style={
-          virtual
-            ? {
-                position: 'absolute',
-                top: `${index * height}rem`,
-                height: `${height - 0.125}rem`,
-              }
-            : undefined
-        }
+        style={{
+          height: `${height - 0.125}rem`,
+          ...(virtual && { position: 'absolute', top: `${index * height}rem` }),
+        }}
         onClick={(event) =>
           event.ctrlKey || event.metaKey ? onMark(result.tab) : onSelect(result)
         }
-        onMouseMove={() => onHover(index)}
+        onMouseMove={(event) => {
+          if (event.movementX || event.movementY) onHover(index)
+        }}
       />
     )
   })
@@ -79,7 +78,7 @@ export function TabList({
             Math.floor(event.currentTarget.scrollTop / (height * rem)) - 6,
           )
         }}
-        class='@container min-h-0 space-y-0.5 overflow-y-auto p-2'
+        class='@container min-h-0 space-y-0.5 overflow-y-auto p-1.5'
       >
         {virtual ? (
           <div
@@ -99,6 +98,7 @@ export function TabList({
           class='py-10 text-center text-sm text-muted-foreground'
         >
           {t('noTabs')}
+          {hasFilters && <p class='mt-2 text-xs'>{t('clearFilterHelp')}</p>}
         </div>
       )}
     </>

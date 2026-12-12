@@ -17,7 +17,7 @@ export function Panel({
     ref.current?.focus()
   }, [title])
   return (
-    <main class='settings @container flex max-h-[590px] w-[500px] max-w-full flex-col bg-background text-sm text-foreground'>
+    <main class='popup settings @container text-sm'>
       <header class='flex shrink-0 items-center gap-2 border-b border-border px-3 py-2'>
         <button
           type='button'

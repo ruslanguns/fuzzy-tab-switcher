@@ -47,6 +47,12 @@ try {
   )
   for (const { id } of stories) {
     await story(id)
+    if (
+      ['screens-switcher--filter-picker', 'screens-switcher--actions'].includes(
+        id,
+      )
+    )
+      await page.locator('[aria-controls=choices]').waitFor()
     await page.evaluate(axe.source)
     await checkAccessibility(page, '#storybook-root')
     if (id === 'foundations-tokens--colors') await capture('tokens')
@@ -65,6 +71,55 @@ try {
     }
   }
   console.log(`${stories.length} stories rendered and checked with axe`)
+  await story('screens-switcher--fifty', 'theme:dark;language:es')
+  const popup = page.getByRole('main')
+  const bounds = await popup.boundingBox()
+  assert.ok(bounds.width <= 450 && bounds.height <= 500)
+  const results = popup.getByRole('listbox')
+  const visibleRows = await results.evaluate((list) => {
+    const { top, bottom } = list.getBoundingClientRect()
+    return [...list.querySelectorAll('[role=option]')].filter((option) => {
+      const rect = option.getBoundingClientRect()
+      return rect.top >= top && rect.bottom <= bottom
+    }).length
+  })
+  assert.ok(visibleRows >= 8, `Only ${visibleRows} full results visible`)
+  if (process.env.FTS_SCREENSHOTS)
+    await popup.screenshot({ path: 'output/playwright/storybook-fifty.png' })
+  for (const label of [
+    'Fijada',
+    'Reproduciendo audio',
+    'Silenciada',
+    'En reposo',
+  ]) {
+    const row = results.getByRole('option', { name: new RegExp(label) }).first()
+    await row.getByTitle(label).locator('svg').waitFor()
+  }
+  await page.getByRole('button', { name: 'Configuración' }).click()
+  await page.locator('input[name=showIndicators]').uncheck()
+  await page.keyboard.press('Escape')
+  await results.waitFor()
+  assert.equal(await results.locator('[title] svg').count(), 0)
+  await story('screens-switcher--playground', 'theme:dark;language:es')
+  await page.locator('html.dark[lang=es]').waitFor()
+  await page.keyboard.type(':')
+  await capture('filters')
+  await page.keyboard.type('sonido')
+  await page.keyboard.press('Enter')
+  await page
+    .getByRole('button', { name: /Quitar filtro · Con sonido/ })
+    .waitFor()
+  assert.equal(await page.getByRole('option').count(), 1)
+  await page.keyboard.type('>silenciar')
+  await page.keyboard.press('Enter')
+  await page
+    .getByRole('combobox', { name: 'Buscar pestañas abiertas' })
+    .waitFor()
+  const muted = page.getByRole('option', { name: /Fijada.*Silenciada/ })
+  await muted.getByTitle('Silenciada').waitFor()
+  assert.equal(await muted.getByTitle('Reproduciendo audio').count(), 0)
+  await page.keyboard.press('Tab')
+  await page.locator('[name=muteTab]').getByText('Activar sonido').waitFor()
   await story('screens-switcher--matches', 'theme:dark;language:es')
   await page.locator('html.dark[lang=es]').waitFor()
   await page.evaluate(axe.source)
@@ -87,18 +142,34 @@ try {
   await search.press('Enter')
   await page.getByRole('button', { name: 'Allow · Bookmarks' }).click()
   await page.getByText('Demo · bookmarks').waitFor()
+  await page.evaluate(axe.source)
+  await checkAccessibility(page, '#storybook-root')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(
+    await page
+      .locator('[aria-controls=links]')
+      .getAttribute('aria-activedescendant'),
+    'link-1',
+  )
+  await page.keyboard.press('Enter')
+  await page
+    .locator('.sample')
+    .filter({ hasText: 'https://bookmarks.test/project' })
+    .waitFor()
+  await search.press('Enter')
+  await page.getByText('Demo · bookmarks').waitFor()
   await page.getByRole('button', { name: 'Revoke · Bookmarks' }).click()
   await page.getByText('Demo · bookmarks').waitFor({ state: 'detached' })
   await page.keyboard.press('Escape')
   await search.fill('project')
-  await search.press('Control+.')
+  await search.press('Tab')
   await page.evaluate(axe.source)
   await checkAccessibility(page, '#storybook-root')
   await capture('actions')
   await page.locator('button[name=duplicateTab]').click()
   await search.fill(':duplicates')
   assert.equal(await page.getByRole('option').count(), 2)
-  await search.press('Control+.')
+  await search.press('Tab')
   await page.locator('button[name=cleanDuplicates]').click()
   await page.getByRole('button', { name: /Confirm closure · 1/ }).click()
   await page.getByText('Done', { exact: true }).waitFor()
@@ -125,8 +196,12 @@ try {
   await capture('keyboard-editor')
   await key.press('Enter')
   await page.getByText(/Vista previa actualizada/).waitFor()
+  await page.locator('main kbd').getByText('J', { exact: true }).waitFor()
   await page.keyboard.press('Escape')
-  await page.locator('footer kbd').getByText('J', { exact: true }).waitFor()
+  await page.getByRole('combobox').waitFor()
+  await page.getByText('⌘J', { exact: true }).waitFor()
+  await page.keyboard.press('Meta+,')
+  await page.getByRole('heading', { name: 'Configuración' }).waitFor()
 
   await page.setViewportSize({ width: 1320, height: 960 })
   await page.goto(base)

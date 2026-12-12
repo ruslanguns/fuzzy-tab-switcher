@@ -31,8 +31,13 @@ try {
     location.reload()
   } else {
     await waitFor('footer', 'Configuración')
-    await waitFor('footer', 'Y')
-    await waitFor('footer', 'J')
+    await waitFor('footer', 'Alt+Shift+Y')
+    await waitFor('footer', 'Alt+Shift+J')
+    settings.click()
+    ;(await waitFor('nav button:nth-child(3)', 'Teclado')).click()
+    await waitFor('main kbd', 'Alt')
+    await waitFor('main', 'Y')
+    await waitFor('main', 'J')
     const commands = await browser.commands.getAll()
     for (const [name, shortcut] of [
       ['_execute_action', 'Alt+Shift+J'],

@@ -28,7 +28,7 @@ try {
         return done ? done(items) : Promise.resolve(items)
       }
     }, size)
-    const samples = { open: [], type: [], scroll: [] }
+    const samples = { open: [], type: [], scroll: [], palette: [] }
     for (let i = 0; i < Number(process.env.RUNS ?? 5); i++) {
       await page.goto(
         `chrome-extension://${new URL(worker.url()).hostname}/src/popup.html`,
@@ -57,7 +57,13 @@ try {
           list.scrollTop = list.scrollHeight * ratio
           scroll.push((await frame()) - start)
         }
-        return { open: [open], type, scroll }
+        const beforePalette = performance.now()
+        input.value = ':'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        const palette = [(await frame()) - beforePalette]
+        if (!document.activeElement?.matches('[aria-controls=choices]'))
+          throw new Error('Filter picker did not receive focus')
+        return { open: [open], type, scroll, palette }
       })
       for (const key of Object.keys(samples)) samples[key].push(...values[key])
     }

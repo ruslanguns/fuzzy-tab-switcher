@@ -17,7 +17,7 @@ export interface Preferences {
   showIcons: boolean
   showIndicators: boolean
   showShortcuts: boolean
-  tabNavigation: boolean
+  tabMode: 'actions' | 'tabResults' | 'tabControls'
   excluded: string[]
   aliases: { name: string; domain: string }[]
 }
@@ -40,7 +40,7 @@ export const defaults: Preferences = {
   showIcons: true,
   showIndicators: true,
   showShortcuts: true,
-  tabNavigation: true,
+  tabMode: 'actions',
   excluded: [],
   aliases: [],
 }
@@ -75,12 +75,21 @@ export function loadPreferences(data: Record<string, unknown>): Preferences {
     'showIcons',
     'showIndicators',
     'showShortcuts',
-    'tabNavigation',
   ] as const) {
     const value = prefs[key]
     if (typeof value === 'boolean') settings[key] = value
   }
   settings.bindings = loadBindings(prefs.bindings)
+  if (prefs.tabMode === 'tabResults' || prefs.tabMode === 'tabControls')
+    settings.tabMode = prefs.tabMode
+  else if (!prefs.tabMode) {
+    // Older versions saved the entire set of shortcuts even for a theme change.
+    if ('tabNavigation' in prefs && prefs.tabNavigation === true)
+      settings.tabMode = 'tabResults'
+    else if (settings.bindings.actions === 'Ctrl+Period')
+      settings.bindings.actions = ''
+    else if (settings.bindings.actions) settings.tabMode = 'tabControls'
+  }
   if (prefs.recentScope === 'current') settings.recentScope = 'current'
   if (prefs.ranking === 'recent' || prefs.ranking === 'frequent')
     settings.ranking = prefs.ranking

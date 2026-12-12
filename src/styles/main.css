@@ -2,6 +2,11 @@
 @import "./tokens.css";
 
 @layer base {
+  :root {
+    --popup-width: 448px;
+    --popup-height: min(31rem, 600px);
+  }
+
   @supports (scrollbar-color: auto) {
     * {
       scrollbar-width: thin;
@@ -28,6 +33,108 @@
   }
 }
 
+@layer components {
+  .popup {
+    @apply flex max-w-full flex-col bg-background text-foreground;
+    width: var(--popup-width);
+    max-height: var(--popup-height);
+  }
+
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (prefers-contrast: no-preference) {
+    .popup {
+      background-color: hsl(var(--popup-surface) / 0.94);
+      backdrop-filter: blur(14px);
+    }
+  }
+
+  .popup-search {
+    @apply min-w-0 flex-1 bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground;
+  }
+
+  .popup-bar {
+    background-color: hsl(var(--popover) / 0.65);
+    box-shadow: inset 0 1px hsl(var(--shine));
+  }
+
+  .popup-command {
+    box-shadow:
+      inset 0 1px hsl(var(--shine)),
+      0 0 0 1px hsl(var(--foreground) / 0.07),
+      0 1px 3px hsl(220 30% 10% / 0.06);
+  }
+
+  .tab-indicator {
+    @apply grid size-6 place-items-center rounded-full text-muted-foreground;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .tab-indicator[data-state="pinned"] {
+    color: hsl(var(--match));
+  }
+
+  .tab-indicator[data-state="audible"] {
+    color: hsl(var(--playing));
+  }
+
+  .tab-indicator[data-state="muted"] {
+    color: hsl(var(--silenced));
+  }
+
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    [aria-selected="false"] .tab-indicator {
+      box-shadow: 0 0 18px 5px color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+}
+
+[role="option"][aria-selected="true"] {
+  background-color: hsl(var(--selection) / 0.68);
+  box-shadow:
+    inset 0 1px hsl(var(--shine)),
+    inset 0 0 0 1px hsl(var(--selection-edge) / 0.12),
+    0 2px 6px hsl(220 30% 10% / 0.05);
+}
+
+[role="option"][aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.1875rem;
+  inset-block: 25%;
+  width: 3px;
+  border-radius: 999px;
+  background-color: hsl(var(--selection-edge));
+}
+
+/* Keep row heights unchanged, including in the virtualized tab list. */
+[role="option"] {
+  position: relative;
+}
+
+[aria-selected="false"] + [aria-selected="false"]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  top: 0;
+  border-top: 1px solid hsl(var(--foreground) / 0.09);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .popup-bar {
+    background-color: hsl(var(--popover));
+  }
+
+  [role="option"][aria-selected="true"] {
+    background-color: hsl(var(--selection));
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  [role="option"][aria-selected="true"] {
+    outline: 2px solid hsl(var(--selection-edge));
+    outline-offset: -2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -35,9 +142,8 @@
 }
 
 @media (forced-colors: active) {
-  [aria-selected="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+  [role="option"][aria-selected="true"] {
+    outline-color: Highlight;
   }
 
   [role="combobox"]:focus {

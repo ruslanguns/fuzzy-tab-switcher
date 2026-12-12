@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals'
 import { forwardRef } from 'preact/compat'
 import { t } from '../../i18n'
-import { AudioIcon, EnterIcon } from './Icons'
+import { ActionIcon, EnterIcon } from './Icons'
 
 const HighlightedText = ({ text, matches }) => {
   if (!matches || matches.length === 0) return <span>{text}</span>
@@ -47,13 +47,13 @@ export function SiteIcon({ src, host, compact }) {
   return (
     <span
       aria-hidden='true'
-      class={`grid shrink-0 place-items-center font-semibold ${compact ? 'size-6 rounded-md text-xs' : 'size-8 rounded-lg text-sm'} ${show ? 'bg-muted/70' : color}`}
+      class={`grid shrink-0 place-items-center font-semibold ${compact ? 'size-6 rounded-md text-xs' : 'size-7 rounded-md text-sm'} ${show ? 'bg-muted/70' : color}`}
     >
       {show ? (
         <img
           src={src}
           alt=''
-          class={compact ? 'size-4' : 'size-5'}
+          class='size-4'
           onError={() => {
             failed.value = src
           }}
@@ -61,6 +61,31 @@ export function SiteIcon({ src, host, compact }) {
       ) : (
         String.fromCodePoint(name.codePointAt(0)).toUpperCase()
       )}
+    </span>
+  )
+}
+
+function TabIndicators({ tab }) {
+  const states = [
+    tab.pinned && 'pinned',
+    tab.mutedInfo?.muted ? 'muted' : tab.audible && 'audible',
+    tab.discarded && 'sleeping',
+  ].filter(Boolean)
+
+  if (!states.length) return null
+  return (
+    <span class='flex shrink-0 items-center gap-1'>
+      {states.map((state) => (
+        <span
+          key={state}
+          class='tab-indicator'
+          data-state={state}
+          title={t(state)}
+        >
+          <ActionIcon action={state === 'audible' ? 'audio' : state} />
+          <span class='sr-only'>{t(state)}</span>
+        </span>
+      ))}
     </span>
   )
 }
@@ -98,7 +123,7 @@ export const TabItem = forwardRef(
         onMouseDown={(event) => event.preventDefault()}
         onClick={onClick}
         onMouseMove={onMouseMove}
-        class={`relative flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start ${preferences.compact ? 'py-1' : 'py-2.5'} ${isSelected ? 'bg-selection before:absolute before:start-0 before:h-1/2 before:w-[3px] before:rounded-full before:bg-match' : 'hover:bg-muted'}`}
+        class='flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-start hover:bg-muted'
       >
         {marked && (
           <span class='text-match'>
@@ -113,22 +138,19 @@ export const TabItem = forwardRef(
           />
         )}
         <div class='min-w-0 flex-1'>
-          <div dir='auto' class='truncate text-sm font-medium'>
+          <div
+            dir='auto'
+            class='truncate text-sm leading-[1.125rem] font-semibold'
+          >
             <HighlightedText
               text={displayTitle}
               matches={result.titleMatch?.matches || []}
             />
-            {preferences.showIndicators && tab.audible && (
-              <>
-                <AudioIcon />
-                <span class='sr-only'>{t('audible')}</span>
-              </>
-            )}
           </div>
           {preferences.showUrls && (
             <div
               dir='ltr'
-              class='mt-0.5 truncate text-xs text-muted-foreground'
+              class={`truncate text-xs text-muted-foreground ${preferences.compact ? '' : 'mt-0.5'}`}
             >
               <HighlightedText
                 text={displayUrl}
@@ -137,25 +159,14 @@ export const TabItem = forwardRef(
             </div>
           )}
         </div>
-        {preferences.showIndicators &&
-          (tab.pinned || tab.mutedInfo?.muted || tab.discarded) && (
-            <span class='max-w-[30%] truncate text-xs text-muted-foreground'>
-              {[
-                tab.pinned && t('pinned'),
-                tab.mutedInfo?.muted && t('muted'),
-                tab.discarded && t('sleeping'),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          )}
+        {preferences.showIndicators && <TabIndicators tab={tab} />}
         {isSelected && (
           <span
             aria-hidden='true'
             class='hidden shrink-0 items-center gap-2 text-xs font-medium text-match @min-[22rem]:flex'
           >
             {t('select')}
-            <kbd class='rounded-md border border-match/25 bg-background/50 px-1.5 py-1'>
+            <kbd class='rounded-md border border-match/15 bg-background/60 px-1.5 py-1'>
               <EnterIcon />
             </kbd>
           </span>

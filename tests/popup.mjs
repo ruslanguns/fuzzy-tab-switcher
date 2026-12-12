@@ -147,20 +147,79 @@ for (const locale of ['en', 'es', 'ar']) {
       )
     }
     await checkSelected(0)
+    const footer = page.locator('footer')
+    assert.deepEqual(await footer.locator('kbd').allTextContents(), [
+      'Alt+K',
+      'Alt+Q',
+      'Ctrl+,',
+      'Tab',
+    ])
+    assert.equal(await footer.locator('[title] svg').count(), 4)
+    const filterButton = page.locator('button[name=filters]')
+    assert.equal(await filterButton.locator('kbd').textContent(), ':')
+    assert.ok(
+      await input.evaluate(
+        (el) => el.parentElement.querySelector('button[name=filters]') !== null,
+      ),
+    )
+    assert.ok((await footer.boundingBox()).height < 50)
+    await input.dispatchEvent('keydown', {
+      key: ',',
+      ctrlKey: true,
+      isComposing: true,
+    })
+    assert.equal(await footer.count(), 1)
+    assert.equal(
+      await settings.getAttribute('title'),
+      locale === 'es' ? 'Configuración (Ctrl+,)' : 'Settings (Ctrl+,)',
+    )
+    await footer.getByText('© Ruslan Gonzalez').click()
+    await page.keyboard.type('ect')
+    assert.equal(await input.inputValue(), 'project')
+    await footer.getByText('Alt+Q').click()
+    await page.keyboard.press('ArrowDown')
+    await checkSelected(1)
+    await footer.click({ position: { x: 2, y: 2 } })
+    await page.keyboard.press('Control+,')
+    await page
+      .locator('input[name=theme]')
+      .first()
+      .waitFor({ state: 'attached' })
+    await page.keyboard.press('Escape')
+    await checkSelected(1)
+    assert.equal(await input.inputValue(), 'project')
+    assert.ok(await input.evaluate((el) => el === document.activeElement))
+    for (const command of ['actions', 'filters']) {
+      await page.locator(`button[name=${command}]`).click()
+      await page.locator('#palette-help').click()
+      await page.keyboard.press('ArrowDown')
+      assert.equal(
+        await input.getAttribute('aria-activedescendant'),
+        command === 'actions' ? 'choice-pinTab' : 'choice-muted',
+      )
+      await page.keyboard.type('xyz')
+      assert.equal(await input.inputValue(), 'xyz')
+      await page.keyboard.press('Escape')
+      await checkSelected(1)
+    }
+    await input.fill('proj')
     await input.press('ArrowUp')
     await checkSelected(2)
     await input.press('Tab')
+    await page.locator('[aria-controls=choices]').waitFor()
+    await page.keyboard.press('Tab')
     assert.ok(
-      await page
-        .getByRole('button', {
-          name: locale === 'es' ? 'Configuración' : 'Settings',
-        })
-        .evaluate((el) => el === document.activeElement),
+      await filterButton.evaluate((el) => el === document.activeElement),
     )
+    await page.keyboard.press('Tab')
+    assert.ok(await settings.evaluate((el) => el === document.activeElement))
     await page.keyboard.press('Shift+Tab')
-    await input.press('ArrowDown')
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('ArrowDown')
     await checkSelected(0)
     await input.press('Tab')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('ArrowDown')
     await checkSelected(1)
     const selected = await input.getAttribute('aria-activedescendant')
     const firstOption = await options.first().getAttribute('id')
@@ -210,6 +269,20 @@ for (const locale of ['en', 'es', 'ar']) {
     })
     await input.dispatchEvent('keydown', { key: 'Tab', ctrlKey: true })
     await checkSelected(0)
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    })
+    const solid = await page.locator('main').evaluate((main) => {
+      const style = getComputedStyle(main)
+      const { Color } = window.axe.commons.color
+      return [
+        new Color().parseString(style.backgroundColor).alpha,
+        style.backdropFilter,
+      ]
+    })
+    assert.deepEqual(solid, [1, 'none'])
+    await cdp.detach()
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
     const selectedStyle = await options.first().evaluate((el) => {
       const style = getComputedStyle(el)
@@ -243,6 +316,8 @@ for (const locale of ['en', 'es', 'ar']) {
     assert.equal(await input.getAttribute('aria-activedescendant'), null)
     assert.equal(await input.getAttribute('aria-expanded'), 'false')
     await input.press('Tab')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
     assert.ok(await settings.evaluate((el) => el === document.activeElement))
     await page.keyboard.press('Enter')
     await checkSettings(page, locale)
@@ -277,7 +352,9 @@ async function checkSettings(page, locale) {
   const es = locale === 'es'
   const button = (en, spanish) =>
     page.getByRole('button', { name: es ? spanish : en, exact: true })
-  const settings = button('Settings', 'Configuración')
+  const settings = page.getByRole('button', {
+    name: es ? /^Configuración/ : /^Settings/,
+  })
   const back = button('Back to search', 'Volver al buscador')
   const screen = async (name) => {
     await checkAccessibility(page)
@@ -369,10 +446,26 @@ async function checkSettings(page, locale) {
   assert.ok(await page.locator('input[name=showUrls]').isChecked())
   await button('Keyboard', 'Teclado').click()
   await screen('keyboard')
-  await page.locator('input[name=tabNavigation]').uncheck()
+  await page.locator('input[name=tabMode][value=tabResults] + span').click()
   await back.click()
   await page.getByRole('combobox').fill('project')
   await page.getByRole('combobox').press('Tab')
+  assert.equal(
+    await page.getByRole('option').nth(1).getAttribute('aria-selected'),
+    'true',
+  )
+  await settings.click()
+  await button('Keyboard', 'Teclado').click()
+  await page.locator('input[name=tabMode][value=tabControls] + span').click()
+  await back.click()
+  await page.getByRole('combobox').fill('project')
+  await page.getByRole('combobox').press('Tab')
+  assert.ok(
+    await page
+      .locator('button[name=filters]')
+      .evaluate((el) => el === document.activeElement),
+  )
+  await page.keyboard.press('Tab')
   assert.ok(await settings.evaluate((el) => el === document.activeElement))
   await settings.click()
   await button('Keyboard', 'Teclado').click()

@@ -8,7 +8,7 @@ export default {
     docs: {
       description: {
         component:
-          'Try “project”, the alias “docs”, arrow keys and Enter. Opening and closing are simulated. Preferences last until the story or controls change.',
+          'Try “project”, arrow keys and Enter. Type “:” for filters or “>” for actions. Opening and closing are simulated. Preferences last until the story or controls change.',
       },
     },
   },
@@ -23,6 +23,21 @@ export const FiveHundred = { args: { count: 500, compact: true } }
 export const Loading = { args: { state: 'loading' } }
 export const Retry = { args: { state: 'loadError' } }
 
+export const FilterPicker = {
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    canvasElement
+      .querySelector<HTMLButtonElement>('button[name=filters]')
+      ?.click()
+  },
+}
+export const Actions = {
+  args: { search: 'project' },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    canvasElement
+      .querySelector<HTMLButtonElement>('button[name=actions]')
+      ?.click()
+  },
+}
 export const Filters = { args: { search: ':audio :other' } }
 export const MultiWord = { args: { search: 'project !issues design' } }
 export const WebSearch = { args: { search: ':web design systems' } }

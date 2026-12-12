@@ -2,51 +2,63 @@
   :root {
     color-scheme: light;
     --background: 0 0% 100%;
-    --foreground: 228 25% 14%;
+    --popup-surface: 225 40% 98%;
+    --foreground: 222 16% 17%;
     --card: 0 0% 100%;
     --card-foreground: 228 25% 14%;
     --popover: 0 0% 100%;
     --popover-foreground: 228 25% 14%;
     --primary: 240 5.9% 10%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
+    --secondary: 220 22% 93%;
     --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 223 13% 38%;
+    --muted: 220 20% 94%;
+    --muted-foreground: 220 10% 37%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
+    --border: 220 14% 86%;
+    --control-border: 224 15% 50%;
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
-    --selection: 232 96% 96%;
-    --match: 234 66% 45%;
+    --selection: 217 64% 89%;
+    --selection-edge: 216 46% 46%;
+    --match: 215 65% 36%;
+    --playing: 164 72% 25%;
+    --silenced: 24 74% 34%;
+    --shine: 0 0% 100% / 0.75;
   }
 
   :root.dark {
     color-scheme: dark;
-    --background: 228 17% 11%;
-    --foreground: 0 0% 98%;
+    --background: 225 12% 13%;
+    --popup-surface: 226 18% 13%;
+    --foreground: 220 15% 95%;
     --card: 228 17% 11%;
     --card-foreground: 0 0% 98%;
-    --popover: 228 17% 11%;
+    --popover: 225 13% 18%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
-    --secondary: 228 15% 19%;
+    --secondary: 222 12% 25%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 228 15% 19%;
-    --muted-foreground: 225 16% 73%;
+    --muted: 222 12% 21%;
+    --muted-foreground: 220 12% 75%;
     --accent: 228 15% 19%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 228 15% 19%;
+    --border: 222 10% 28%;
+    --control-border: 225 17% 56%;
     --input: 228 15% 19%;
     --ring: 240 4.9% 83.9%;
-    --selection: 232 34% 23%;
-    --match: 232 100% 83%;
+    --selection: 218 32% 32%;
+    --selection-edge: 215 62% 74%;
+    --match: 214 92% 83%;
+    --playing: 162 56% 70%;
+    --silenced: 30 88% 75%;
+    --shine: 0 0% 100% / 0.12;
   }
 }
 
@@ -68,8 +80,10 @@
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-border: hsl(var(--border));
+  --color-control-border: hsl(var(--control-border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-selection: hsl(var(--selection));
+  --color-selection-edge: hsl(var(--selection-edge));
   --color-match: hsl(var(--match));
 }

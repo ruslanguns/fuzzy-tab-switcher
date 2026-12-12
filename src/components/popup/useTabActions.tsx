@@ -1,16 +1,20 @@
 import type { ReadonlySignal, Signal } from '@preact/signals'
 import { useSignal } from '@preact/signals'
-import { type Action, filters, supportedFilter } from '../../core/actions'
+import { useRef } from 'preact/hooks'
+import type { Action, Filter } from '../../core/actions'
 import { cleanupPlan } from '../../core/addresses'
 import { type Operation, type Services, sourceQuery } from '../../core/library'
 import type { Preferences } from '../../core/preferences'
+import { splitQuery, toggleFilter, withFilters } from '../../core/query'
 import { matchesShortcut, parseShortcut } from '../../core/shortcuts'
 import type { Tab } from '../../core/tabList'
 import type { useTabs } from '../../hooks/useTabs'
 import { t } from '../../i18n'
+import { Commands } from './Commands'
 import { ActionIcon } from './Icons'
 import { Library, Spaces } from './Library'
-import { chip, hint, Panel, primary, row } from './Panel'
+import { type Choice, Palette } from './Palette'
+import { chip, hint, Panel, primary } from './Panel'
 
 export type PopupTabs = Pick<
   ReturnType<typeof useTabs>,
@@ -18,6 +22,7 @@ export type PopupTabs = Pick<
   | 'currentWindowId'
   | 'visibleTabs'
   | 'localTabs'
+  | 'filterCounts'
   | 'filteredResults'
   | 'failed'
   | 'isLoading'
@@ -31,7 +36,7 @@ type Props = {
   selectedIndex: ReadonlySignal<number>
   selectIndex: (index: number) => void
   resetSelection: () => void
-  settings: () => void
+  settings: (page?: 'searchPrefs' | 'keyboard') => void
 }
 type Review = { remove: Tab[]; keep: Tab[] }
 export function useTabActions({
@@ -46,8 +51,11 @@ export function useTabActions({
   settings,
 }: Props) {
   const page = useSignal<
-    'actions' | 'sources' | 'workspaces' | 'moveTo' | 'closeTabs'
+    'actions' | 'filters' | 'sources' | 'workspaces' | 'moveTo' | 'closeTabs'
   >()
+  const focusFilters = useRef(false)
+  const term = useSignal('')
+  const requestedSource = useSignal<ReturnType<typeof sourceQuery>>()
   const marks = useSignal(new Set<number>())
   const busy = useSignal(false)
   const message = useSignal<'done' | 'actionError' | 'protectedTabs'>()
@@ -65,9 +73,23 @@ export function useTabActions({
   const targets = marked.length ? marked : selected ? [selected] : []
   const back = () => {
     page.value = undefined
+    requestedSource.value = undefined
+    term.value = ''
   }
-  const label = (key: Action) =>
-    parseShortcut(p.bindings[key], mac)?.labels.join(' + ')
+  function showPalette(mode: 'filters' | 'actions', initial = '') {
+    if (busy.value) return
+    message.value = undefined
+    term.value = initial
+    page.value = mode
+  }
+  function applyFilter(key: Filter) {
+    const { text, active } = splitQuery(query.value)
+    query.value = withFilters(text, toggleFilter(active, key))
+    previous.value = undefined
+    message.value = undefined
+    resetSelection()
+    back()
+  }
   function mark(tab: Tab) {
     if (tab.id == null) return
     const next = new Set(marks.value)
@@ -99,7 +121,7 @@ export function useTabActions({
     if (busy.value) return
     switch (action) {
       case 'actions':
-        page.value = 'actions'
+        showPalette('actions')
         return
       case 'markTab':
         if (selected) mark(selected)
@@ -160,10 +182,7 @@ export function useTabActions({
     const action = (Object.keys(p.bindings) as Action[]).find((key) =>
       matchesShortcut(event, parseShortcut(p.bindings[key], mac)),
     )
-    if (!action) {
-      if (source) return true
-      return false
-    }
+    if (!action) return !!source
     event.preventDefault()
     if (!event.repeat || action === 'nextRecent' || action === 'previousRecent')
       invoke(action)
@@ -186,24 +205,6 @@ export function useTabActions({
     }
     return false
   }
-  const button = (key: Exclude<Action, 'actions'>, caption = t(key)) => (
-    <button
-      type='button'
-      key={key}
-      name={key}
-      disabled={busy.value}
-      class='flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-secondary/50 px-3 py-2 text-start text-xs font-medium hover:bg-selection focus-visible:bg-selection disabled:opacity-50'
-      onClick={() => invoke(key)}
-    >
-      <ActionIcon action={key} />
-      <span>{caption}</span>
-      {label(key) && (
-        <kbd class='ms-auto rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[0.6875rem] text-muted-foreground'>
-          {label(key)}
-        </kbd>
-      )}
-    </button>
-  )
   function content() {
     switch (page.value) {
       case 'sources':
@@ -211,11 +212,12 @@ export function useTabActions({
           <Library
             services={services}
             back={back}
-            initial={source}
+            initial={requestedSource.value ?? source}
+            wrap={p.wrapNavigation}
             engine={p.engine}
             settings={() => {
               back()
-              settings()
+              settings('searchPrefs')
             }}
           />
         )
@@ -228,39 +230,43 @@ export function useTabActions({
             windowId={tabs.currentWindowId.value}
           />
         )
-      case 'moveTo':
+      case 'moveTo': {
+        const items: Choice[] = [
+          {
+            id: 'newWindow',
+            label: t('newWindow'),
+            section: t('moveTo'),
+            icon: <ActionIcon action='moveTo' />,
+            choose: () => run('moveTo', targets),
+          },
+        ]
+        const windows = new Map<number, string>()
+        for (const { tab } of tabs.localTabs.value) {
+          if (tab.windowId == null) continue
+          if (tab.active || !windows.has(tab.windowId))
+            windows.set(tab.windowId, tab.title || tab.url || t('untitled'))
+        }
+        for (const [id, title] of windows) {
+          if (targets.every((tab) => tab.windowId === id)) continue
+          items.push({
+            id: `window-${id}`,
+            label: title,
+            section: t('moveTo'),
+            icon: <ActionIcon action='moveTo' />,
+            description: `${t('windowLabel')} ${id}`,
+            choose: () => run('moveTo', targets, id),
+          })
+        }
         return (
-          <Panel title={t('moveTo')} back={back}>
-            <button
-              type='button'
-              disabled={busy.value}
-              class={row}
-              onClick={() => run('moveTo', targets)}
-            >
-              {t('newWindow')}
-            </button>
-            {[
-              ...new Set(tabs.localTabs.value.map((item) => item.tab.windowId)),
-            ].map((id) => (
-              <button
-                type='button'
-                class={row}
-                key={id}
-                disabled={
-                  busy.value || targets.every((tab) => tab.windowId === id)
-                }
-                onClick={() => run('moveTo', targets, id)}
-              >
-                {t('windowLabel')} {id} ·{' '}
-                {
-                  tabs.localTabs.value.find(
-                    (item) => item.tab.windowId === id && item.tab.active,
-                  )?.tab.title
-                }
-              </button>
-            ))}
-          </Panel>
+          <Palette
+            mode='moveTo'
+            items={items}
+            wrap={p.wrapNavigation}
+            back={back}
+            busy={busy.value}
+          />
         )
+      }
       case 'closeTabs': {
         const { keep, remove } = review.value
         return (
@@ -299,112 +305,53 @@ export function useTabActions({
         )
       }
       case 'actions':
+      case 'filters':
         return (
-          <Panel title={t('actions')} back={back}>
-            <section class='grid grid-cols-1 gap-1.5 @min-[25rem]:grid-cols-2'>
-              <h2 class='col-span-full mb-1 truncate font-semibold'>
-                {marked.length
-                  ? `${t('marked')} · ${marked.length}`
-                  : selected?.title || selected?.url || t('noTabs')}
-              </h2>
-              {selected &&
-                button(
-                  'markTab',
-                  marks.value.has(selected.id ?? -1)
-                    ? t('unmark')
-                    : t('markTab'),
-                )}
-              {marked.length > 0 && (
-                <button
-                  type='button'
-                  class={chip}
-                  onClick={() => {
-                    marks.value = new Set()
-                    back()
-                  }}
-                >
-                  {t('clearMarks')}
-                </button>
-              )}
-              {!!targets.length && (
-                <>
-                  {button('copyUrl')}
-                  {button(
-                    'pinTab',
-                    targets.every((tab) => tab.pinned)
-                      ? t('unpin')
-                      : t('pinTab'),
-                  )}
-                  {targets.some((tab) => tab.mutedInfo !== undefined) &&
-                    button(
-                      'muteTab',
-                      targets.every((tab) => tab.mutedInfo?.muted)
-                        ? t('unmute')
-                        : t('muteTab'),
-                    )}
-                  {button('duplicateTab')}
-                  {button('moveTo')}
-                  {button('closeTabs')}
-                </>
-              )}
-              {button('cleanDuplicates')}
-            </section>
-            <section class='grid grid-cols-1 gap-1.5 border-t border-border pt-3 @min-[25rem]:grid-cols-2'>
-              {button('nextRecent')}
-              {button('previousRecent')}
-              {!restricted && (
-                <>
-                  {button('workspaces')}
-                  {button('sources')}
-                </>
-              )}
-            </section>
-            <section class='border-t border-border pt-3'>
-              <h2 class='font-semibold'>{t('filters')}</h2>
-              <p class={hint}>{t('filterHelp')}</p>
-              <div class='mt-2 flex flex-wrap gap-2'>
-                {filters
-                  .filter((key) =>
-                    supportedFilter(key, tabs.localTabs.value, p.scope),
-                  )
-                  .map((key) => {
-                    const token = `:${key}`
-                    const words = query.value
-                      .trim()
-                      .split(/\s+/)
-                      .filter(Boolean)
-                    const active = words.some(
-                      (word) => word.toLowerCase() === token,
-                    )
-                    return (
-                      <button
-                        type='button'
-                        class={chip}
-                        key={key}
-                        aria-pressed={active}
-                        onClick={() => {
-                          const values = words.filter(
-                            (word) => word.toLowerCase() !== token,
-                          )
-                          if (!active) values.push(token)
-                          query.value = values.join(' ')
-                          previous.value = undefined
-                          resetSelection()
-                          back()
-                        }}
-                      >
-                        {token} · {t(key)}
-                      </button>
-                    )
-                  })}
-              </div>
-            </section>
-          </Panel>
+          <Commands
+            mode={page.value}
+            initial={term.value}
+            advance={() => {
+              focusFilters.current = true
+              back()
+            }}
+            tabs={tabs}
+            prefs={p}
+            query={query.value}
+            mac={mac}
+            selected={selected}
+            targets={targets}
+            marked={marked.length}
+            isMarked={marks.value.has(selected?.id ?? -1)}
+            clearMarks={() => {
+              marks.value = new Set()
+              back()
+            }}
+            invoke={invoke}
+            apply={applyFilter}
+            sources={services.available}
+            openSource={(choice, text) => {
+              requestedSource.value = {
+                source: choice,
+                text:
+                  text ?? source?.text ?? splitQuery(query.value).text.trim(),
+              }
+              invoke('sources')
+            }}
+            settings={(page) => {
+              back()
+              settings(page)
+            }}
+            back={back}
+            busy={busy.value}
+          />
         )
     }
   }
   return {
     panel: content(),
+    focusFilters,
+    showPalette,
+    applyFilter,
     mark,
     marked: marks.value,
     markedCount: marked.length,

@@ -6,7 +6,7 @@ import { applyAppearance } from '../src/appearance'
 import { Popup } from '../src/components/popup/Popup'
 import { defaults, type Preferences } from '../src/core/preferences'
 import { parseShortcut } from '../src/core/shortcuts'
-import { filterTabs, findTabs } from '../src/core/tabList'
+import { countFilters, filterTabs, findTabs } from '../src/core/tabList'
 import { shortcuts, tabs } from './fixtures'
 import { demoServices } from './services'
 
@@ -52,15 +52,13 @@ function Demo({
   const visibleTabs = useComputed(() =>
     filterTabs(items.value, preferences.value, 1),
   )
+  const times = { 3: 3, 1: 2, 2: 1 }
+  const filterCounts = useComputed(() =>
+    countFilters(visibleTabs.value, query.value, times, preferences.value, 1),
+  )
   const results = useComputed(() => {
     const prefs = preferences.value
-    return findTabs(
-      visibleTabs.value,
-      query.value,
-      { 3: 3, 1: 2, 2: 1 },
-      prefs,
-      1,
-    )
+    return findTabs(visibleTabs.value, query.value, times, prefs, 1)
   })
   const prefs = preferences.value
   const locale = prefs.language === 'auto' ? language : prefs.language
@@ -89,6 +87,7 @@ function Demo({
           privateWindow,
           currentWindowId,
           filteredResults: results,
+          filterCounts,
           isLoading: loading,
           failed,
         }}
