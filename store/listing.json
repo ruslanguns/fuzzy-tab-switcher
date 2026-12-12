@@ -43,7 +43,7 @@
       ],
       "permissions": {
         "tabs": "Read open tab titles, addresses and window information to find, activate, pin, mute or close the tabs the user selects.",
-        "storage": "Save settings, shortcuts, tab activity and user-created workspaces in the local browser profile.",
+        "storage": "Save settings, shortcuts and recent tab activity in the local browser profile. When the user saves a workspace, store its name and tab addresses locally so it can be reopened.",
         "bookmarks": "When enabled, search bookmarks locally and open the selected result. Bookmarks are never modified.",
         "history": "When enabled, search the last seven days of browsing history locally and show up to 40 matches.",
         "sessions": "When enabled, find recently closed non-private tabs and restore the one the user selects."
@@ -83,7 +83,7 @@
       ],
       "permissions": {
         "tabs": "Permite buscar pestañas por título y dirección en todas las ventanas, cambiar a la elegida, fijarla, silenciarla o cerrarla.",
-        "storage": "Guarda en el perfil local las preferencias, los atajos, la actividad de las pestañas y los espacios de trabajo que creas.",
+        "storage": "Guarda las preferencias, los atajos y la actividad reciente de las pestañas en el perfil local del navegador. Al guardar un espacio de trabajo, conserva su nombre y las direcciones de las pestañas para poder volver a abrirlas.",
         "bookmarks": "Si activas esta fuente, busca en los marcadores del navegador y abre el resultado que elijas. No modifica los marcadores.",
         "history": "Si activas esta fuente, busca en los últimos siete días del historial local y muestra hasta 40 coincidencias.",
         "sessions": "Si activas esta fuente, muestra las pestañas no privadas cerradas recientemente y recupera la que elijas."
