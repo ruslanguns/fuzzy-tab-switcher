@@ -7,17 +7,17 @@ import { checkActions } from './actions.mjs'
 
 async function assertHistory(worker, windowId, current, previous) {
   const deadline = Date.now() + 3000
-  let pair
+  let recent
   do {
-    pair = await worker.evaluate(async (id) => {
+    recent = await worker.evaluate(async (id) => {
       const { fts_tab_toggle } =
         await chrome.storage.local.get('fts_tab_toggle')
       return fts_tab_toggle?.[id]
     }, windowId)
-    if (pair?.current === current && pair.previous === previous) return
+    if (recent?.[0] === current && recent[1] === previous) return
     await new Promise((resolve) => setTimeout(resolve, 20))
   } while (Date.now() < deadline)
-  assert.deepEqual(pair, { current, previous })
+  assert.deepEqual(recent?.slice(0, 2), [current, previous])
 }
 
 const extension = resolve('dist/chrome')
@@ -66,6 +66,18 @@ for (const locale of ['en', 'es', 'ar']) {
       (id) => chrome.tabs.update(id, { active: true }),
       first,
     )
+    await assertHistory(worker, windowId, first, third)
+    const temporary = await worker.evaluate(
+      async () =>
+        (await chrome.tabs.create({ active: true, url: 'about:blank' })).id,
+    )
+    await assertHistory(worker, windowId, temporary, first)
+    await worker.evaluate(
+      (id) => chrome.tabs.update(id, { active: true }),
+      first,
+    )
+    await assertHistory(worker, windowId, first, temporary)
+    await worker.evaluate((id) => chrome.tabs.remove(id), temporary)
     await assertHistory(worker, windowId, first, third)
     const page = await context.newPage()
     page.on('pageerror', (error) => console.error(error))

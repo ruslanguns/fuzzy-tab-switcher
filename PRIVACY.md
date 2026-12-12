@@ -8,7 +8,7 @@ Fuzzy Tab Switcher searches open tabs on this device. The extension has no analy
 
 - **Tabs** provides titles, URLs, favicons, window IDs and state for search and tab actions. The popup keeps its index in memory. Private and regular windows have separate results.
 - **Storage** keeps preferences, shortcuts within the popup, aliases and excluded domains in the local browser profile. Settings can restore their defaults.
-- The extension records numeric tab and window IDs, activation timestamps and counts locally for quick switching and ranking. In private windows, quick switching uses an in-memory pair that resets when the background process stops. Recent sorting there depends on timestamps provided by the browser. The extension skips persistent activity and frequency tracking for private tabs. Closing a tab clears its activity record. The extension filters out activity older than seven days and prunes it on subsequent activations. It does not store titles or URLs in this activity log.
+- The extension records numeric tab and window IDs, activation timestamps and counts locally for quick switching and ranking. Quick switching keeps the most recently selected tab IDs in order for each window and skips closed or moved tabs. In private windows this list stays in memory and resets when the background process stops. Recent sorting there depends on timestamps provided by the browser. The extension skips persistent activity and frequency tracking for private tabs. Closing a tab clears its activity record. The extension filters out activity older than seven days and prunes it on subsequent activations. It does not store titles or URLs in this activity log.
 
 ## Choices that use additional data
 
