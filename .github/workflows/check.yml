@@ -13,7 +13,7 @@ env:
 
 jobs:
   check:
-    if: ${{ !github.event.pull_request.draft && github.run_attempt == 1 }}
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
