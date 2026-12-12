@@ -1,5 +1,8 @@
 import { useSignal } from '@preact/signals'
+import { useEffect } from 'preact/hooks'
 import browser from 'webextension-polyfill'
+import { services } from '../../browserServices'
+import { supportedFilter } from '../../core/actions'
 import { useHistory } from '../../hooks/useHistory'
 import { usePreferences } from '../../hooks/usePreferences'
 import { useShortcuts } from '../../hooks/useShortcuts'
@@ -12,9 +15,27 @@ export function App() {
   const history = useHistory()
   const settings = usePreferences()
   const tabs = useTabs(query, history, settings.preferences)
+  useEffect(() => {
+    if (
+      settings.status.value === 'ready' &&
+      !tabs.isLoading.value &&
+      !query.value
+    )
+      query.value = settings.preferences.value.initialFilters
+        .filter((key) =>
+          supportedFilter(
+            key,
+            tabs.localTabs.value,
+            settings.preferences.value.scope,
+          ),
+        )
+        .map((f) => `:${f}`)
+        .join(' ')
+  }, [settings.status.value, tabs.isLoading.value])
 
   return (
     <Popup
+      services={services}
       query={query}
       shortcuts={shortcuts}
       settings={settings}

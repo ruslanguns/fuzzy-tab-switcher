@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals'
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import type { Filter } from '../../core/actions'
 import { defaults, type Preferences } from '../../core/preferences'
 import type { readShortcuts } from '../../core/shortcuts'
 import type { usePreferences } from '../../hooks/usePreferences'
@@ -7,10 +8,12 @@ import { t } from '../../i18n'
 import { ChoiceGroup } from './ChoiceGroup'
 import { DomainRules } from './DomainRules'
 import { BackIcon } from './Icons'
+import { LocalShortcuts } from './LocalShortcuts'
 import { SettingToggle } from './SettingToggle'
 import { type ShortcutControls, ShortcutEditor } from './ShortcutEditor'
 
 type SettingsProps = {
+  filters: Filter[]
   preferences: Preferences
   change: (patch: Partial<Preferences>) => void
   shortcuts: ReturnType<typeof readShortcuts>
@@ -28,9 +31,15 @@ const appearanceToggles = [
   'showIndicators',
   'showShortcuts',
 ] as const
-type Toggle = (typeof appearanceToggles)[number] | 'tabNavigation'
+type Toggle =
+  | (typeof appearanceToggles)[number]
+  | 'tabNavigation'
+  | 'wrapNavigation'
+  | 'typos'
+  | 'ignoreTracking'
 
 export function Settings({
+  filters,
   preferences,
   change,
   shortcuts,
@@ -60,7 +69,16 @@ export function Settings({
       onChange={(checked) => change({ [key]: checked })}
     />
   )
-  const choices = <K extends 'theme' | 'language' | 'scope' | 'order'>(
+  const choices = <
+    K extends
+      | 'theme'
+      | 'language'
+      | 'scope'
+      | 'order'
+      | 'ranking'
+      | 'recentScope'
+      | 'engine',
+  >(
     key: K,
     options: Preferences[K][],
   ) => (
@@ -73,6 +91,26 @@ export function Settings({
         option === 'en' ? 'English' : option === 'es' ? 'Español' : t(option)
       }
       onChange={(value) => change({ [key]: value })}
+    />
+  )
+  const filterToggle = (filter: Filter) => (
+    <SettingToggle
+      key={filter}
+      name={filter}
+      label={`:${filter} · ${t(filter)}`}
+      checked={preferences.initialFilters.includes(filter)}
+      onChange={(checked) => {
+        const previous = preferences.initialFilters.filter(
+          (v) =>
+            v !== filter &&
+            !(
+              checked &&
+              ((filter === 'here' && v === 'other') ||
+                (filter === 'other' && v === 'here'))
+            ),
+        )
+        change({ initialFilters: checked ? [...previous, filter] : previous })
+      }}
     />
   )
   const finishReset = (restore: boolean) => {
@@ -150,24 +188,40 @@ export function Settings({
           <>
             {choices('scope', ['all', 'current'])}
             {choices('order', ['recent', 'browser'])}
+            {choices('ranking', ['relevance', 'recent', 'frequent'])}
+            {choices('recentScope', ['all', 'current'])}
+            {toggle('typos')}
+            {toggle('ignoreTracking')}
             <div class='mt-2 divide-y divide-border border-t border-border'>
               <DomainRules aliases preferences={preferences} change={change} />
               <DomainRules preferences={preferences} change={change} />
             </div>
+            <h2 class='mt-4 font-semibold'>{t('initialFilters')}</h2>
+            {filters.map(filterToggle)}
+            {choices('engine', ['off', 'duckduckgo', 'google', 'bing'])}
+            <p class='pb-2 text-xs text-muted-foreground'>{t('webHelp')}</p>
           </>
         )}
         {page.value === 'keyboard' && (
           <>
             <div class='border-b border-border py-2'>
               <ShortcutEditor
+                localBindings={Object.values(preferences.bindings)}
                 shortcuts={shortcuts}
                 shortcutControls={shortcutControls}
               />
             </div>
             {toggle('tabNavigation')}
+            {toggle('wrapNavigation')}
             <p class='text-xs leading-relaxed text-muted-foreground'>
               {t('instructions')}
             </p>
+            <LocalShortcuts
+              preferences={preferences}
+              shortcuts={shortcuts}
+              change={change}
+              mac={shortcutControls.mac}
+            />
           </>
         )}
       </div>

@@ -24,9 +24,11 @@ const primary =
   'min-h-8 rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground disabled:opacity-60'
 
 export function ShortcutEditor({
+  localBindings = [],
   shortcuts,
   shortcutControls: { mac, save, manage, demo },
 }: {
+  localBindings?: string[]
   shortcuts: Bindings
   shortcutControls: ShortcutControls
 }) {
@@ -69,7 +71,12 @@ export function ShortcutEditor({
     }
     const value = `${modifier.value}+${letter.value.toUpperCase()}`
     const other = current === 'toggle' ? 'quickSwitch' : 'toggle'
-    if (sameShortcut(shortcuts[other], parseShortcut(value, mac))) {
+    if (
+      [
+        shortcuts[other],
+        ...localBindings.map((local) => parseShortcut(local, mac)),
+      ].some((binding) => sameShortcut(binding, parseShortcut(value, mac)))
+    ) {
       message.value = 'shortcutDuplicate'
       input.current?.select()
       return

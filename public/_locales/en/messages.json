@@ -1,4 +1,5 @@
 {
+  "confirmDelete": { "message": "Confirm deletion" },
   "language": {
     "message": "en"
   },
@@ -257,5 +258,221 @@
   },
   "shortcutFailed": {
     "message": "The browser could not confirm this shortcut. Try another combination."
+  },
+  "actions": {
+    "message": "Actions"
+  },
+  "markTab": {
+    "message": "Mark tab"
+  },
+  "marked": {
+    "message": "Marked"
+  },
+  "unmark": {
+    "message": "Unmark tab"
+  },
+  "clearMarks": {
+    "message": "Clear selection"
+  },
+  "nextRecent": {
+    "message": "Next recent tab"
+  },
+  "previousRecent": {
+    "message": "Previous recent tab"
+  },
+  "copyUrl": {
+    "message": "Copy address"
+  },
+  "pinTab": {
+    "message": "Pin"
+  },
+  "unpin": {
+    "message": "Unpin"
+  },
+  "muteTab": {
+    "message": "Mute"
+  },
+  "unmute": {
+    "message": "Unmute"
+  },
+  "duplicateTab": {
+    "message": "Duplicate"
+  },
+  "moveTo": {
+    "message": "Move to window"
+  },
+  "newWindow": {
+    "message": "New window"
+  },
+  "windowLabel": {
+    "message": "Window"
+  },
+  "closeTabs": {
+    "message": "Close tabs"
+  },
+  "cleanDuplicates": {
+    "message": "Review duplicates in results"
+  },
+  "reviewClose": {
+    "message": "Review before closing"
+  },
+  "keeping": {
+    "message": "Keep open"
+  },
+  "closeHelp": {
+    "message": "Pinned tabs stay open. Duplicate cleanup also keeps the most recently used copy. If your browser supports it, reopen closed tabs under Sources."
+  },
+  "protectedTabs": {
+    "message": "No tabs to close."
+  },
+  "confirmClose": {
+    "message": "Confirm closure"
+  },
+  "filters": {
+    "message": "Filters"
+  },
+  "filterHelp": {
+    "message": "Combine filters with words in any order. Use ! to exclude a word. Ctrl or ⌘ + click marks tabs."
+  },
+  "audio": {
+    "message": "Playing audio"
+  },
+  "muted": {
+    "message": "Muted"
+  },
+  "pinned": {
+    "message": "Pinned"
+  },
+  "here": {
+    "message": "This window"
+  },
+  "other": {
+    "message": "Other windows"
+  },
+  "sleeping": {
+    "message": "Unloaded"
+  },
+  "duplicates": {
+    "message": "Duplicates"
+  },
+  "workspaces": {
+    "message": "Workspaces"
+  },
+  "spaceHelp": {
+    "message": "Save visible HTTP and HTTPS addresses from this window on this device until you delete the space. URLs can contain sensitive data. Restoring opens only missing pages."
+  },
+  "newSpace": {
+    "message": "Current window"
+  },
+  "spaceName": {
+    "message": "Workspace name"
+  },
+  "previewSpace": {
+    "message": "Addresses"
+  },
+  "saveSpace": {
+    "message": "Save workspace"
+  },
+  "deleteSpace": {
+    "message": "Delete workspace"
+  },
+  "restoreSpace": {
+    "message": "Open missing tabs"
+  },
+  "sources": {
+    "message": "Sources"
+  },
+  "bookmarks": {
+    "message": "Bookmarks"
+  },
+  "history": {
+    "message": "History · 7 days"
+  },
+  "sessions": {
+    "message": "Reopen closed tabs"
+  },
+  "sourceHelp": {
+    "message": "Allow access to this source to search it locally. You can revoke access here at any time."
+  },
+  "allow": {
+    "message": "Allow"
+  },
+  "revoke": {
+    "message": "Revoke"
+  },
+  "permissionError": {
+    "message": "Access denied or source unavailable. Try again."
+  },
+  "looking": {
+    "message": "Searching…"
+  },
+  "noLinks": {
+    "message": "No matching pages"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "actionError": {
+    "message": "Could not finish the action. Review the tabs and try again."
+  },
+  "web": {
+    "message": "Web"
+  },
+  "engine": {
+    "message": "Web search engine"
+  },
+  "webHelp": {
+    "message": "Only sending the form shares your query with the selected search engine. No suggestions are requested."
+  },
+  "searchWith": {
+    "message": "Search with"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "google": {
+    "message": "Google"
+  },
+  "bing": {
+    "message": "Bing"
+  },
+  "duckduckgo": {
+    "message": "DuckDuckGo"
+  },
+  "ranking": {
+    "message": "Rank matches by"
+  },
+  "relevance": {
+    "message": "Relevance"
+  },
+  "frequent": {
+    "message": "Frequency"
+  },
+  "recentScope": {
+    "message": "Recent tab cycle"
+  },
+  "typos": {
+    "message": "Allow one typo in longer words"
+  },
+  "ignoreTracking": {
+    "message": "Ignore tracking parameters in duplicates"
+  },
+  "initialFilters": {
+    "message": "Filters applied on opening"
+  },
+  "wrapNavigation": {
+    "message": "Wrap at the ends of the list"
+  },
+  "localKeys": {
+    "message": "Inside the search box"
+  },
+  "localHelp": {
+    "message": "Select an action, then press Ctrl (⌘ on Mac) or Alt with a letter, digit, period, Space, ↑ or ↓. Shift is optional. Delete clears the shortcut. Escape cancels."
+  },
+  "invalidCombo": {
+    "message": "Choose a supported key combination."
+  },
+  "recording": {
+    "message": "Press keys…"
   }
 }

@@ -107,6 +107,18 @@ try {
   await check("document.activeElement?.matches('[role=combobox]')")
   await (await find('[role=combobox]')).sendKeys('fuzzy')
   await find('[role=option][aria-selected=true]')
+  await click('button[name=actions]')
+  await click('button[name=markTab]')
+  await check(
+    "document.querySelector('button[name=actions]')?.textContent.includes('1')",
+  )
+  await click('button[name=actions]')
+  await click('button[name=closeTabs]')
+  await check(
+    "document.querySelector('h1')?.textContent==='Review before closing'",
+  )
+  await click('header button')
+  await check("document.activeElement?.matches('[role=combobox]')")
   await click('footer button')
   await find('input[name=theme]')
   assert.equal((await driver.findElements(By.css('main select'))).length, 0)
@@ -127,6 +139,7 @@ try {
   await click('nav button:nth-child(2)')
   await option('scope', 'current')
   await option('order', 'browser')
+  await option('ranking', 'frequent')
   await check(
     "document.querySelector('header output').textContent==='Guardado'",
   )
@@ -174,6 +187,7 @@ try {
         await find(`input[name=${name}]:checked`)
       ).getAttribute('value')) === (name === 'scope' ? 'current' : 'browser'),
     )
+  await find('input[name=ranking][value=frequent]:checked')
   await click('nav button:first-child')
   await option('language', 'en')
   await option('theme', 'light')

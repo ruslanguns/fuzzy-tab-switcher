@@ -22,3 +22,8 @@ export const Fifty = { args: { count: 50 } }
 export const FiveHundred = { args: { count: 500, compact: true } }
 export const Loading = { args: { state: 'loading' } }
 export const Retry = { args: { state: 'loadError' } }
+
+export const Filters = { args: { search: ':audio :other' } }
+export const MultiWord = { args: { search: 'project !issues design' } }
+export const WebSearch = { args: { search: ':web design systems' } }
+export const Sources = { args: { search: ':bookmarks' } }

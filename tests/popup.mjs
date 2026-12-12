@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import axe from 'axe-core'
 import { chromium } from 'playwright'
 import { checkAccessibility } from './accessibility.mjs'
+import { checkActions } from './actions.mjs'
 
 async function assertHistory(worker, windowId, current, previous) {
   const deadline = Date.now() + 3000
@@ -237,6 +238,7 @@ for (const locale of ['en', 'es', 'ar']) {
       document.documentElement.style.fontSize = ''
     })
     await page.setViewportSize({ width: 500, height: 600 })
+    if (locale === 'en') await checkActions(page, worker)
     await input.fill('zzzzzzz')
     assert.equal(await input.getAttribute('aria-activedescendant'), null)
     assert.equal(await input.getAttribute('aria-expanded'), 'false')

@@ -31,6 +31,9 @@ export function tabs(count: number): TabList {
       windowId: (index % 2) + 1,
       title: page === 1 ? title : `${title || host} · ${page}`,
       url: `https://${host}.test/${page === 1 ? '' : page}`,
+      pinned: host === 'radio',
+      mutedInfo: { muted: host === 'studio' },
+      discarded: host === 'archive',
       audible: host === 'radio',
       favIconUrl: host === 'docs' ? favicon : undefined,
     })

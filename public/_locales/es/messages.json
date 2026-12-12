@@ -1,4 +1,5 @@
 {
+  "confirmDelete": { "message": "Confirmar eliminación" },
   "language": {
     "message": "es"
   },
@@ -257,5 +258,221 @@
   },
   "shortcutFailed": {
     "message": "El navegador no pudo confirmar el atajo. Prueba otra combinación."
+  },
+  "actions": {
+    "message": "Acciones"
+  },
+  "markTab": {
+    "message": "Marcar pestaña"
+  },
+  "marked": {
+    "message": "Marcadas"
+  },
+  "unmark": {
+    "message": "Desmarcar pestaña"
+  },
+  "clearMarks": {
+    "message": "Borrar selección"
+  },
+  "nextRecent": {
+    "message": "Siguiente pestaña reciente"
+  },
+  "previousRecent": {
+    "message": "Anterior pestaña reciente"
+  },
+  "copyUrl": {
+    "message": "Copiar dirección"
+  },
+  "pinTab": {
+    "message": "Fijar"
+  },
+  "unpin": {
+    "message": "Desfijar"
+  },
+  "muteTab": {
+    "message": "Silenciar"
+  },
+  "unmute": {
+    "message": "Activar sonido"
+  },
+  "duplicateTab": {
+    "message": "Duplicar"
+  },
+  "moveTo": {
+    "message": "Mover a otra ventana"
+  },
+  "newWindow": {
+    "message": "Nueva ventana"
+  },
+  "windowLabel": {
+    "message": "Ventana"
+  },
+  "closeTabs": {
+    "message": "Cerrar pestañas"
+  },
+  "cleanDuplicates": {
+    "message": "Revisar duplicados en los resultados"
+  },
+  "reviewClose": {
+    "message": "Revisar antes de cerrar"
+  },
+  "keeping": {
+    "message": "Conservar"
+  },
+  "closeHelp": {
+    "message": "Las pestañas fijadas se conservan. Al eliminar duplicados también se guarda la copia más reciente. Si el navegador lo permite, recupera pestañas cerradas en Fuentes."
+  },
+  "protectedTabs": {
+    "message": "No hay pestañas que cerrar."
+  },
+  "confirmClose": {
+    "message": "Confirmar cierre"
+  },
+  "filters": {
+    "message": "Filtros"
+  },
+  "filterHelp": {
+    "message": "Combina filtros y palabras en cualquier orden. Usa ! para excluir una palabra. Ctrl o ⌘ + clic marca pestañas."
+  },
+  "audio": {
+    "message": "Con sonido"
+  },
+  "muted": {
+    "message": "Silenciada"
+  },
+  "pinned": {
+    "message": "Fijada"
+  },
+  "here": {
+    "message": "Esta ventana"
+  },
+  "other": {
+    "message": "Otras ventanas"
+  },
+  "sleeping": {
+    "message": "Descargada de memoria"
+  },
+  "duplicates": {
+    "message": "Duplicadas"
+  },
+  "workspaces": {
+    "message": "Espacios de trabajo"
+  },
+  "spaceHelp": {
+    "message": "Guarda en este dispositivo las direcciones HTTP y HTTPS visibles de esta ventana hasta que elimines el espacio. Pueden contener datos sensibles. Al restaurar se abren solo las páginas que faltan."
+  },
+  "newSpace": {
+    "message": "Ventana actual"
+  },
+  "spaceName": {
+    "message": "Nombre del espacio"
+  },
+  "previewSpace": {
+    "message": "Direcciones"
+  },
+  "saveSpace": {
+    "message": "Guardar espacio"
+  },
+  "deleteSpace": {
+    "message": "Eliminar espacio"
+  },
+  "restoreSpace": {
+    "message": "Abrir pestañas pendientes"
+  },
+  "sources": {
+    "message": "Fuentes"
+  },
+  "bookmarks": {
+    "message": "Marcadores"
+  },
+  "history": {
+    "message": "Historial · 7 días"
+  },
+  "sessions": {
+    "message": "Reabrir pestañas cerradas"
+  },
+  "sourceHelp": {
+    "message": "Permite el acceso a esta fuente para buscar localmente. Puedes revocarlo aquí en cualquier momento."
+  },
+  "allow": {
+    "message": "Permitir"
+  },
+  "revoke": {
+    "message": "Revocar"
+  },
+  "permissionError": {
+    "message": "Acceso denegado o fuente no disponible. Inténtalo de nuevo."
+  },
+  "looking": {
+    "message": "Buscando…"
+  },
+  "noLinks": {
+    "message": "Sin resultados"
+  },
+  "done": {
+    "message": "Listo"
+  },
+  "actionError": {
+    "message": "No se pudo completar la acción. Revisa las pestañas e inténtalo de nuevo."
+  },
+  "web": {
+    "message": "Web"
+  },
+  "engine": {
+    "message": "Motor de búsqueda web"
+  },
+  "webHelp": {
+    "message": "Solo al enviar el formulario se comparte la consulta con el buscador elegido. No se piden sugerencias."
+  },
+  "searchWith": {
+    "message": "Buscar con"
+  },
+  "off": {
+    "message": "Desactivado"
+  },
+  "google": {
+    "message": "Google"
+  },
+  "bing": {
+    "message": "Bing"
+  },
+  "duckduckgo": {
+    "message": "DuckDuckGo"
+  },
+  "ranking": {
+    "message": "Ordenar resultados por"
+  },
+  "relevance": {
+    "message": "Relevancia"
+  },
+  "frequent": {
+    "message": "Frecuencia"
+  },
+  "recentScope": {
+    "message": "Recorrido de recientes"
+  },
+  "typos": {
+    "message": "Tolerar una errata en palabras largas"
+  },
+  "ignoreTracking": {
+    "message": "Ignorar parámetros de seguimiento en duplicados"
+  },
+  "initialFilters": {
+    "message": "Filtros al abrir"
+  },
+  "wrapNavigation": {
+    "message": "Volver al inicio al llegar al final"
+  },
+  "localKeys": {
+    "message": "Dentro del buscador"
+  },
+  "localHelp": {
+    "message": "Selecciona una acción y pulsa Ctrl (⌘ en Mac) o Alt con una letra, número, punto, espacio, ↑ o ↓. Puedes añadir Mayús. Supr borra el atajo y Esc cancela."
+  },
+  "invalidCombo": {
+    "message": "Elige una combinación válida."
+  },
+  "recording": {
+    "message": "Pulsa las teclas…"
   }
 }
