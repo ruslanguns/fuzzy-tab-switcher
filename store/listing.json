@@ -20,21 +20,30 @@
       ],
       "folder": "en",
       "paragraphs": [
-        "Where is that tab playing music? Type a few letters from the title or address, then filter by sound to find it across your open windows. Press Enter to switch.",
         {
-          "default": "Press Alt+K to search and Alt+Q to return to the previous tab. On a Mac, use Option instead of Alt.",
+          "default": "Find a tab in any window by typing a few letters of its title or address, even if you make a typo.",
+          "safari": "Where is that tab playing music? Type a few letters from the title or address, then filter by sound to find it across your open windows. Press Enter to switch."
+        },
+        {
+          "default": "⌨️ Switch tabs from the keyboard\n• Alt+K opens search. Use the arrow keys and press Enter to switch.\n• Alt+Q takes you back to your previous tab.\n• On Mac, use Option instead of Alt.",
           "safari": "Open Fuzzy Tab Switcher from the Safari toolbar. Use the arrow keys to select a result and press Return to switch tabs."
         },
-        "Press Tab on a result to pin, mute or close it. Type : to explore filters, or > to see all actions. Save a group of tabs as a workspace and reopen only the pages that are missing.",
         {
-          "default": "Optionally search bookmarks, the last seven days of history or recently closed tabs. You control access to each source separately.",
+          "default": "🔎 Find the tab playing music\nType : to filter by sound or activity. Press Tab on a result to pin, mute or close it, or type > to see all actions.",
+          "safari": "Press Tab on a result to pin, mute or close it. Type : to explore filters, or > to see all actions. Save a group of tabs as a workspace and reopen only the pages that are missing."
+        },
+        {
+          "default": "🗂️ Pick up where you left off\nSave tabs as a workspace and reopen only the pages that are missing. You can also search bookmarks, the last seven days of history and recently closed tabs. Enable each source separately.",
           "safari": ""
         },
-        "Tab searches run locally. Web search is off by default. If you enable it, only a query you submit goes to your chosen search provider. No ads or analytics."
+        {
+          "default": "🔒 Privacy and local search\nTab searches run on your device. Web search is off by default. If you turn it on, only queries you submit go to your chosen provider. No ads or analytics.",
+          "safari": "Tab searches run locally. Web search is off by default. If you enable it, only a query you submit goes to your chosen search provider. No ads or analytics."
+        }
       ],
       "permissions": {
         "tabs": "Read open tab titles, addresses and window information to find, activate, pin, mute or close the tabs the user selects.",
-        "storage": "Save settings, shortcuts, tab activity and user-created workspaces in the local browser profile.",
+        "storage": "Save settings, shortcuts and recent tab activity in the local browser profile. When the user saves a workspace, store its name and tab addresses locally so it can be reopened.",
         "bookmarks": "When enabled, search bookmarks locally and open the selected result. Bookmarks are never modified.",
         "history": "When enabled, search the last seven days of browsing history locally and show up to 40 matches.",
         "sessions": "When enabled, find recently closed non-private tabs and restore the one the user selects."
@@ -51,21 +60,30 @@
       ],
       "folder": "es",
       "paragraphs": [
-        "¿En qué pestaña está sonando la música? Escribe unas letras del título o la dirección y filtra por sonido para encontrarla entre todas las ventanas. Pulsa Intro para abrirla.",
         {
-          "default": "Pulsa Alt+K para buscar y Alt+Q para volver a la pestaña anterior. En Mac, utiliza Opción en lugar de Alt.",
+          "default": "Encuentra una pestaña en cualquier ventana con unas pocas letras del título o la dirección, incluso si te equivocas al escribir.",
+          "safari": "¿En qué pestaña está sonando la música? Escribe unas letras del título o la dirección y filtra por sonido para encontrarla entre todas las ventanas. Pulsa Intro para abrirla."
+        },
+        {
+          "default": "⌨️ Cambia de pestaña con el teclado\n• Alt+K abre la búsqueda. Usa las flechas y pulsa Intro para cambiar de pestaña.\n• Alt+Q te devuelve a la pestaña anterior.\n• En Mac, usa Opción en lugar de Alt.",
           "safari": "Abre Fuzzy Tab Switcher desde la barra de herramientas de Safari. Usa las flechas para elegir un resultado y pulsa Retorno para cambiar de pestaña."
         },
-        "Pulsa Tab sobre un resultado para fijar, silenciar o cerrar la pestaña. Escribe : para explorar los filtros o > para ver todas las acciones. Guarda un grupo de pestañas como espacio de trabajo y recupera solo las que te falten.",
         {
-          "default": "También puedes buscar en los marcadores, los últimos siete días del historial y las pestañas cerradas recientemente. Tú decides qué fuentes activar.",
+          "default": "🔎 Encuentra la pestaña que está sonando\nEscribe : para filtrar por sonido o actividad. Pulsa Tab sobre un resultado para fijar, silenciar o cerrar la pestaña, o escribe > para ver todas las acciones.",
+          "safari": "Pulsa Tab sobre un resultado para fijar, silenciar o cerrar la pestaña. Escribe : para explorar los filtros o > para ver todas las acciones. Guarda un grupo de pestañas como espacio de trabajo y recupera solo las que te falten."
+        },
+        {
+          "default": "🗂️ Retoma tu trabajo\nGuarda tus pestañas como espacio de trabajo y recupera solo las que te falten. También puedes buscar en los marcadores, los últimos siete días del historial y las pestañas cerradas recientemente. Tú decides qué fuentes activar.",
           "safari": ""
         },
-        "La búsqueda de pestañas es local. La búsqueda web viene desactivada. Si la activas, el proveedor que elijas solo recibe las consultas que envíes. Sin anuncios ni analítica."
+        {
+          "default": "🔒 Búsqueda local y privacidad\nLa búsqueda de pestañas se hace en tu equipo. La búsqueda web viene desactivada. Si la activas, el proveedor que elijas solo recibe las consultas que envíes. Sin anuncios ni analítica.",
+          "safari": "La búsqueda de pestañas es local. La búsqueda web viene desactivada. Si la activas, el proveedor que elijas solo recibe las consultas que envíes. Sin anuncios ni analítica."
+        }
       ],
       "permissions": {
         "tabs": "Permite buscar pestañas por título y dirección en todas las ventanas, cambiar a la elegida, fijarla, silenciarla o cerrarla.",
-        "storage": "Guarda en el perfil local las preferencias, los atajos, la actividad de las pestañas y los espacios de trabajo que creas.",
+        "storage": "Guarda las preferencias, los atajos y la actividad reciente de las pestañas en el perfil local del navegador. Al guardar un espacio de trabajo, conserva su nombre y las direcciones de las pestañas para poder volver a abrirlas.",
         "bookmarks": "Si activas esta fuente, busca en los marcadores del navegador y abre el resultado que elijas. No modifica los marcadores.",
         "history": "Si activas esta fuente, busca en los últimos siete días del historial local y muestra hasta 40 coincidencias.",
         "sessions": "Si activas esta fuente, muestra las pestañas no privadas cerradas recientemente y recupera la que elijas."

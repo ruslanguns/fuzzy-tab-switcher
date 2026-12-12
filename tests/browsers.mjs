@@ -10,7 +10,7 @@ import {
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { By, Key, until } from 'selenium-webdriver'
+import { By, Key, until, error as webdriverError } from 'selenium-webdriver'
 import firefox from 'selenium-webdriver/firefox.js'
 import safari from 'selenium-webdriver/safari.js'
 import { servePopup } from './popup-fixture.mjs'
@@ -28,8 +28,28 @@ function startFirefox() {
   const service = new firefox.ServiceBuilder(process.env.GECKODRIVER).build()
   return firefox.Driver.createSession(options, service)
 }
-const driver =
-  target === 'firefox' ? startFirefox() : safari.Driver.createSession()
+
+async function startSafari() {
+  const driver = safari.Driver.createSession()
+  try {
+    await driver.getSession()
+    return driver
+  } catch (error) {
+    // Selenium stops the failed driver service before rejecting the session.
+    if (
+      !(error instanceof webdriverError.SessionNotCreatedError) ||
+      !error.message.includes('timed out while connecting to a Safari instance')
+    ) {
+      throw error
+    }
+    console.warn('Safari startup timed out. Retrying once.')
+    const retry = safari.Driver.createSession()
+    await retry.getSession()
+    return retry
+  }
+}
+
+const driver = target === 'firefox' ? startFirefox() : await startSafari()
 const find = (selector) =>
   driver.wait(until.elementLocated(By.css(selector)), 10000)
 const click = async (selector) => (await find(selector)).click()

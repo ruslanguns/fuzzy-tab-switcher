@@ -30,7 +30,7 @@ export_installer() {
 }
 
 case "$mode" in
-  listing) node "$work/publish-extension/listing.mjs" store "$VERSION" dist/chrome; exit ;;
+  listing) node scripts/store-sheet.mjs "$work/publish-extension/listing.mjs" "$VERSION"; exit ;;
   export) export_installer "$PWD/$PREFIX-v$VERSION-safari.pkg"; exit ;;
   status) deliver status; exit ;;
   verify) ;;

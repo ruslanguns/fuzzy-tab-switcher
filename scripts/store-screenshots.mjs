@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
+import { capturePromos } from './store-promo.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const extension = resolve(root, 'dist/chrome')
@@ -194,10 +195,11 @@ async function activateSearch(page, locale) {
   await page.evaluate(() => document.activeElement?.blur())
 }
 
-async function captureLocale(locale) {
+async function captureLocale(locale, promo = false) {
   const { context, popup } = await openExtension(locale)
   try {
     await activateSearch(popup, locale)
+    if (promo) return await capturePromos(popup)
     await installFrame(popup, locale, 'search')
     await popup.screenshot({
       path: join(output, locale, 'search.png'),
@@ -218,7 +220,11 @@ async function captureLocale(locale) {
   }
 }
 
-await mkdir(join(output, 'en'), { recursive: true })
-await mkdir(join(output, 'es'), { recursive: true })
-for (const locale of ['en', 'es']) await captureLocale(locale)
-console.log(`Generated store screenshots in ${output}`)
+if (!process.argv.includes('--promo-only')) {
+  for (const locale of ['en', 'es']) {
+    await mkdir(join(output, locale), { recursive: true })
+    await captureLocale(locale)
+  }
+}
+await captureLocale('en', true)
+console.log('Generated store graphics in store/')
