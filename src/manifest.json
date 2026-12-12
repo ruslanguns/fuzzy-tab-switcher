@@ -42,14 +42,16 @@
     "_execute_action": {
       "suggested_key": {
         "default": "Alt+K",
-        "mac": "Alt+K"
+        "mac": "Alt+K",
+        "__safari__mac": "Alt+Command+K"
       },
       "description": "__MSG_toggle__"
     },
     "quick-switch": {
       "suggested_key": {
         "default": "Alt+Q",
-        "mac": "Alt+Q"
+        "mac": "Alt+Q",
+        "__safari__mac": "Command+Shift+K"
       },
       "description": "__MSG_quickSwitch__"
     }

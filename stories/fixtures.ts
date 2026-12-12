@@ -42,7 +42,7 @@ export function tabs(count: number): TabList {
 
 export function shortcuts(mac: boolean) {
   return {
-    toggle: parseShortcut(mac ? 'Command+K' : 'Alt+K', mac),
+    toggle: parseShortcut(mac ? 'Alt+Command+K' : 'Alt+K', mac),
     quickSwitch: parseShortcut(mac ? 'Command+Shift+K' : 'Alt+Q', mac),
   }
 }

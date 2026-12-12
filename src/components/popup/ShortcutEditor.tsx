@@ -41,6 +41,7 @@ export function ShortcutEditor({
   const opener = useRef<HTMLButtonElement | null>(null)
   const ctrl = mac ? 'Command' : 'Ctrl'
   const modifiers = ['Alt', ctrl, 'Alt+Shift', `${ctrl}+Shift`]
+  if (demo && mac) modifiers.push('Alt+Command')
   const current = editing.value
   const finish = () => {
     const trigger = opener.current
