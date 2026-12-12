@@ -67,7 +67,7 @@ Download the zip for your browser from the [latest release](https://github.com/r
 
 ## Development
 
-Use Node.js 24 and npm.
+Use Node.js 24.22.1 or later in the 24.x line and npm 11. The latest Selenium driver requires a recent Node patch. The development-only css-what override keeps the selector parser current until the linter and prerender plugin update their dependency ranges.
 
 ```bash
 git clone https://github.com/ruslanguns/fuzzy-tab-switcher.git

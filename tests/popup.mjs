@@ -122,7 +122,7 @@ for (const locale of ['en', 'es', 'ar']) {
           .evaluate((el) => getComputedStyle(el).direction),
         'ltr',
       )
-      assert.ok((await row.innerText()).includes(longTitle))
+      assert.ok((await row.textContent()).includes(longTitle))
       if (process.env.FTS_SCREENSHOTS)
         await page
           .locator('main')
@@ -133,7 +133,7 @@ for (const locale of ['en', 'es', 'ar']) {
     await input.fill('proj')
     const options = page.getByRole('option')
     await options.nth(2).waitFor()
-    assert.match(await options.first().innerText(), /Project ·/)
+    assert.match(await options.first().textContent(), /Project ·/)
     assert.equal(await options.count(), 3)
     const checkSelected = async (index) => {
       assert.equal(
@@ -349,12 +349,12 @@ async function checkSettings(page, locale) {
   assert.equal(await options.first().locator('[dir=ltr]').count(), 0)
   await input.fill('bug')
   assert.equal(await options.count(), 1)
-  assert.match(await options.first().innerText(), /issues/)
+  assert.match(await options.first().textContent(), /issues/)
   await page.reload()
   await page.evaluate(axe.source)
   await input.fill('bug')
   await options.first().waitFor()
-  assert.match(await options.first().innerText(), /issues/)
+  assert.match(await options.first().textContent(), /issues/)
   assert.equal(await options.first().locator('[dir=ltr]').count(), 0)
   await settings.click()
   await button('Restore defaults', 'Restablecer ajustes').click()

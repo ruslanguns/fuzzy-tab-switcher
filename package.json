@@ -32,33 +32,33 @@
     "test:safari": "npm run build:safari && node tests/safari-worker.mjs && node tests/browsers.mjs safari"
   },
   "dependencies": {
-    "@preact/signals": "2.8.1",
-    "preact": "10.28.4",
+    "@preact/signals": "2.12.0",
+    "preact": "11.3.0",
     "webextension-polyfill": "0.12.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.6",
-    "@preact/preset-vite": "2.10.3",
+    "@biomejs/biome": "2.6.10",
+    "@preact/preset-vite": "2.10.6",
     "@storybook/addon-a11y": "11.0.5",
     "@storybook/addon-docs": "11.0.5",
     "@storybook/preact-vite": "11.0.5",
-    "@tailwindcss/vite": "4.2.1",
-    "@types/node": "24.19.5",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
     "@types/webextension-polyfill": "0.12.6",
-    "addons-linter": "9.9.1",
+    "addons-linter": "10.18.0",
     "axe-core": "4.14.1",
     "husky": "9.1.7",
     "playwright": "1.66.0",
-    "prettier": "3.8.1",
-    "prettier-plugin-tailwindcss": "0.7.2",
-    "selenium-webdriver": "4.46.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "selenium-webdriver": "4.55.0",
     "storybook": "11.0.5",
-    "tailwindcss": "4.2.1",
-    "typescript": "5.9.3",
-    "vite": "7.3.1",
-    "vitest": "4.1.12"
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   },
   "overrides": {
-    "rollup": "4.59.0"
+    "css-what": "8.1.0"
   }
 }

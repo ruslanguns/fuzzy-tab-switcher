@@ -1,5 +1,5 @@
 import { type ReadonlySignal, type Signal, useSignal } from '@preact/signals'
-import type { ComponentProps, JSX } from 'preact'
+import type { ComponentProps } from 'preact'
 import { useEffect } from 'preact/hooks'
 import { matchesShortcut } from '../../core/shortcuts'
 import { useNavigation } from '../../hooks/useNavigation'
@@ -108,7 +108,7 @@ export function Popup({
         value={query.value}
         count={results.length}
         activeId={selected ? `tab-${selected.tab.id}` : undefined}
-        onInput={(e: JSX.TargetedInputEvent<HTMLInputElement>) => {
+        onInput={(e: Event & { currentTarget: HTMLInputElement }) => {
           resetSelection()
           switchFailed.value = false
           query.value = e.currentTarget.value
