@@ -1,37 +1,58 @@
 name: Check extension
-on: pull_request
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  HUSKY: '0'
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    if: ${{ !github.event.pull_request.draft && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
     steps:
-      - uses: actions/checkout@v6.0.2
-      - uses: actions/setup-node@v6.3.0
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
-      - run: npm run test:firefox
-      - run: npm run lint:firefox
-      - run: npm run test:storybook
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ruslanguns/ci-templates/setup-js@ae66aa1bd0eff097158f8548adc1f69cb7750752
+        with:
+          node: '24'
+      - id: plan
+        uses: ruslanguns/ci-templates/pr-check@ae66aa1bd0eff097158f8548adc1f69cb7750752
+        with:
+          workflows: 'true'
+          base: ${{ github.event.pull_request.base.sha }}
+      - if: steps.plan.outputs.groups != '[]'
+        run: npm ci --no-fund --no-audit
+      - if: contains(steps.plan.outputs.groups, 'browsers') || contains(steps.plan.outputs.groups, 'catalog')
+        run: npx --no-install playwright install --with-deps chromium
+      - if: steps.plan.outputs.groups != '[]'
+        uses: ruslanguns/ci-templates/pr-tests@ae66aa1bd0eff097158f8548adc1f69cb7750752
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
 
   safari:
+    needs: check
+    if: contains(needs.check.outputs.groups, 'browsers')
     runs-on: macos-15
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6.3.0
+      - uses: ruslanguns/ci-templates/setup-js@ae66aa1bd0eff097158f8548adc1f69cb7750752
         with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
+          node: '24'
+      - run: npm ci --no-fund --no-audit
       - run: sudo /usr/bin/safaridriver --enable
       - run: npm run test:safari
       - name: Build unsigned Safari app and extension

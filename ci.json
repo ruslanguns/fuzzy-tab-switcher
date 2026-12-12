@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "pr": {
+    "ignore": [
+      "*.md",
+      "docs/**",
+      "LICENSE",
+      "renovate.json",
+      ".github/workflows/release.yml",
+      ".github/release-changelog-config.json"
+    ],
+    "targets": {
+      "unit": {
+        "paths": [
+          "src/**",
+          "scripts/**",
+          "public/**",
+          "tests/**",
+          "stories/**",
+          ".storybook/**"
+        ],
+        "check": ["npm", "run", "check"]
+      },
+      "browsers": {
+        "paths": ["src/**", "public/**", "scripts/**", "tests/**"],
+        "exclude": ["tests/storybook.mjs"],
+        "check": [
+          "bash",
+          "-ec",
+          "npm run test:browser && npm run test:firefox && npm run lint:firefox"
+        ]
+      },
+      "catalog": {
+        "paths": [
+          "src/**",
+          "public/**",
+          "stories/**",
+          ".storybook/**",
+          "tests/storybook.mjs"
+        ],
+        "check": ["npm", "run", "test:storybook"]
+      }
+    }
+  }
+}
