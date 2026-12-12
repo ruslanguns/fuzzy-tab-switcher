@@ -9,17 +9,23 @@ import {
   historyQueue,
   recentAccess,
   recordActivation,
+  restoreHistory,
 } from './core/history'
 
 const enqueue = historyQueue((error) =>
   console.error('Tab history update failed', error),
 )
 const storage = browser.storage.local
-const readWindows = async () =>
-  (await storage.get(STORAGE_KEY_TOGGLE))[STORAGE_KEY_TOGGLE] ?? {}
+async function readWindows() {
+  const data = await storage.get([STORAGE_KEY_TOGGLE, STORAGE_KEY_HISTORY])
+  return restoreHistory(
+    data[STORAGE_KEY_TOGGLE],
+    recentAccess(data[STORAGE_KEY_HISTORY]),
+  )
+}
 const saveWindows = (windows) => storage.set({ [STORAGE_KEY_TOGGLE]: windows })
 
-// Private quick-switch pairs live only for the lifetime of this worker.
+// Private quick-switch lists live only for the lifetime of this worker.
 const privateWindows = {}
 async function activate(windowId, tabId, now, incognito) {
   if (incognito) {
@@ -31,9 +37,9 @@ async function activate(windowId, tabId, now, incognito) {
     STORAGE_KEY_TOGGLE,
     'fts_frequency',
   ])
-  const windows = data[STORAGE_KEY_TOGGLE] ?? {}
-  recordActivation(windows, windowId, tabId)
   const times = recentAccess(data[STORAGE_KEY_HISTORY], now)
+  const windows = restoreHistory(data[STORAGE_KEY_TOGGLE], times)
+  recordActivation(windows, windowId, tabId)
   const counts = data.fts_frequency ?? {}
   const frequency = Object.fromEntries(
     Object.keys(times).map((id) => [id, counts[id] ?? 0]),
@@ -84,7 +90,7 @@ browser.tabs.onRemoved.addListener((tabId, { windowId }) =>
       STORAGE_KEY_TOGGLE,
       'fts_frequency',
     ])
-    const windows = data[STORAGE_KEY_TOGGLE] ?? {}
+    const windows = restoreHistory(data[STORAGE_KEY_TOGGLE])
     const times = data[STORAGE_KEY_HISTORY] ?? {}
     forgetTab(privateWindows, windowId, tabId)
     forgetTab(windows, windowId, tabId)
@@ -113,14 +119,26 @@ browser.commands.onCommand.addListener((command) => {
   return enqueue(async () => {
     const { id, incognito } = await browser.windows.getLastFocused()
     const windows = incognito ? privateWindows : await readWindows()
-    const pair = windows[id]
-    if (pair?.previous == null) return
-    const previous = await browser.tabs.get(pair.previous).catch(() => null)
-    if (previous?.windowId !== id) {
-      pair.previous = null
-      if (!incognito) await saveWindows(windows)
-      return
+    // The browser may activate a replacement before or after reporting the
+    // closure. Check the live active flag rather than assuming index zero.
+    const candidates = windows[id]
+    if (!candidates) return
+    for (const tabId of candidates) {
+      const tab = await browser.tabs.get(tabId).catch(() => null)
+      if (tab?.windowId === id && !!tab.incognito === !!incognito) {
+        if (tab.active) continue
+        try {
+          await browser.tabs.update(tabId, { active: true })
+          break
+        } catch (error) {
+          // A tab can close or move between get and update. Fail other errors
+          // instead of unexpectedly switching to a different open tab.
+          const live = await browser.tabs.get(tabId).catch(() => null)
+          if (live?.windowId === id) throw error
+        }
+      }
+      forgetTab(windows, id, tabId)
     }
-    await browser.tabs.update(previous.id, { active: true })
+    if (!incognito && windows[id] !== candidates) await saveWindows(windows)
   })
 })

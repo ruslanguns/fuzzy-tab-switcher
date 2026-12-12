@@ -1,8 +1,7 @@
 export type AccessTimes = Record<number, number>
-export type ToggleHistory = Record<
-  number,
-  { current: number | null; previous: number | null }
->
+// Most recently activated first, with one entry per tab in its window.
+export type ToggleHistory = Record<number, number[]>
+type LegacyPair = { current: number | null; previous: number | null }
 
 const retention = 7 * 24 * 60 * 60 * 1000
 
@@ -15,14 +14,31 @@ export function recentAccess(
   )
 }
 
+// Migrate the original pair when a window is read. Share the activity log's
+// retention policy so missed close events cannot leave IDs indefinitely.
+export function restoreHistory(
+  stored: Record<number, number[] | LegacyPair> = {},
+  times?: AccessTimes,
+): ToggleHistory {
+  const windows: ToggleHistory = {}
+  for (const [key, entry] of Object.entries(stored)) {
+    const ids = Array.isArray(entry) ? entry : [entry.current, entry.previous]
+    const recent = ids.filter(
+      (id): id is number => id != null && (!times || times[id] != null),
+    )
+    if (recent.length) windows[Number(key)] = recent
+  }
+  return windows
+}
+
 export function recordActivation(
   windows: ToggleHistory,
   windowId: number,
   tabId: number,
 ) {
-  const current = windows[windowId]?.current ?? null
-  if (current !== tabId)
-    windows[windowId] = { current: tabId, previous: current }
+  const ids = windows[windowId] ?? []
+  if (ids[0] !== tabId)
+    windows[windowId] = [tabId, ...ids.filter((id) => id !== tabId)]
 }
 
 export function forgetTab(
@@ -30,10 +46,11 @@ export function forgetTab(
   windowId: number,
   tabId: number,
 ) {
-  const pair = windows[windowId]
-  if (!pair) return
-  if (pair.current === tabId) pair.current = null
-  if (pair.previous === tabId) pair.previous = null
+  const ids = windows[windowId]
+  if (!ids) return
+  const remaining = ids.filter((id) => id !== tabId)
+  if (remaining.length) windows[windowId] = remaining
+  else delete windows[windowId]
 }
 
 // Keep each storage read, change and write together, even across windows.
