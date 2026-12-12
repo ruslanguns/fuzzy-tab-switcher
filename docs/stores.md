@@ -17,6 +17,8 @@ Link the publisher service account and restrict Google federation to this reposi
 
 Run **Extension stores** on `main` with a known published version, mode `status`, target `chrome` and confirmed allowance. The original `chrome-oidc-status` probe remains available. Both use a five-minute read-only token. Expect `published` for the live version. Verification checks all three archives once without store credentials.
 
+If Chrome already received the ZIP, check **Package → Draft** and save any required privacy updates. To request review without another upload, dispatch `submit` for `chrome` only. Enter the same verified version in `version` and `chrome_draft`. The API cannot inspect an unsubmitted draft. Leave `chrome_draft` empty for normal releases.
+
 ## One-time setup for delivery
 
 - **Chrome** — use the same federation setup as the status check. Only an enabled `submit` dispatch requests a separate write token. No service account key is stored. The Chrome Web Store also serves Brave.

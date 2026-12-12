@@ -17,6 +17,10 @@ on:
         type: choice
         options: [both, chrome, firefox]
         default: both
+      chrome_draft:
+        description: Existing draft version confirmed in Chrome dashboard (submit to Chrome only, no upload)
+        type: string
+        required: false
       covered:
         description: Runner allowance confirmed
         type: boolean
@@ -29,6 +33,7 @@ jobs:
   chrome:
     if: >-
       github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.covered &&
+      (!inputs.chrome_draft || (inputs.mode == 'submit' && inputs.target == 'chrome' && inputs.chrome_draft == inputs.version)) &&
       ((inputs.mode == 'chrome-oidc-status' && inputs.target == 'chrome') ||
        ((inputs.target == 'chrome' || inputs.target == 'both') &&
         (inputs.mode == 'status' || (inputs.mode == 'submit' && vars.STORES_READY == 'true'))))
@@ -61,7 +66,7 @@ jobs:
           access_token_lifetime: 300s
           access_token_scopes: ${{ inputs.mode == 'submit' && 'https://www.googleapis.com/auth/chromewebstore' || 'https://www.googleapis.com/auth/chromewebstore.readonly' }}
       - if: inputs.mode != 'submit'
-        uses: ruslanguns/ci-templates/publish-extension@07f8c572c5cd0138e601833306b38c24a3604bc5
+        uses: ruslanguns/ci-templates/publish-extension@f58caec6c3daab8f7f19d556d85f043f3801068a
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
@@ -73,7 +78,7 @@ jobs:
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_ACCESS_TOKEN: ${{ steps.identity.outputs.access_token }}
       - if: inputs.mode == 'submit'
-        uses: ruslanguns/ci-templates/publish-extension@07f8c572c5cd0138e601833306b38c24a3604bc5
+        uses: ruslanguns/ci-templates/publish-extension@f58caec6c3daab8f7f19d556d85f043f3801068a
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
@@ -85,12 +90,13 @@ jobs:
           CONFIRM_VERSION: ${{ inputs.version }}
           CHROME_EXTENSION_ID: jgmcieoedphknefjclikaamhenjocjhc
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_CONFIRMED_DRAFT: ${{ inputs.chrome_draft }}
           CHROME_SUBMISSION_TOKEN: ${{ steps.identity.outputs.access_token }}
 
   deliver:
     if: >-
       github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.covered &&
-      (inputs.mode == 'verify' ||
+      !inputs.chrome_draft && (inputs.mode == 'verify' ||
        ((inputs.target == 'firefox' || inputs.target == 'both') &&
         (inputs.mode == 'status' || (inputs.mode == 'submit' && vars.STORES_READY == 'true'))))
     runs-on: ubuntu-24.04
@@ -107,7 +113,7 @@ jobs:
       - uses: ruslanguns/ci-templates/setup-js@5443fd928e6094e86ced158f41d0b179f9cb4f37
         with:
           node: '24'
-      - uses: ruslanguns/ci-templates/publish-extension@07f8c572c5cd0138e601833306b38c24a3604bc5
+      - uses: ruslanguns/ci-templates/publish-extension@f58caec6c3daab8f7f19d556d85f043f3801068a
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
