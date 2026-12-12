@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 
-const { background } = JSON.parse(
+const { background, commands } = JSON.parse(
   await readFile('dist/safari/manifest.json', 'utf8'),
 )
 assert.deepEqual(background, { service_worker: 'background.js' })
+assert.equal(commands._execute_action.suggested_key.mac, 'Alt+Command+K')
+assert.equal(commands['quick-switch'].suggested_key.mac, 'Command+Shift+K')
 
 const data = {}
 const ignored = { addListener() {} }
