@@ -10,6 +10,7 @@ import { type AccessTimes, recentAccess } from '../core/history'
 import type { Preferences } from '../core/preferences'
 import { prepareTab } from '../core/search'
 import {
+  countFilters,
   filterTabs,
   findTabs,
   moveTab,
@@ -48,6 +49,15 @@ export function useTabs(
           ),
         )
       : history.value.times,
+  )
+  const filterCounts = useComputed(() =>
+    countFilters(
+      visibleTabs.value,
+      query.value,
+      times.value,
+      preferences.value,
+      currentWindowId.value,
+    ),
   )
   const filteredResults = useComputed(() =>
     findTabs(
@@ -148,5 +158,6 @@ export function useTabs(
     isLoading,
     failed,
     filteredResults,
+    filterCounts,
   }
 }

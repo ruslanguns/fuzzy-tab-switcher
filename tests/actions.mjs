@@ -16,6 +16,54 @@ export async function checkActions(page, worker) {
     await page.keyboard.press('Escape')
     await input.waitFor()
   }
+  await input.fill('project')
+  await input.press('ArrowDown')
+  const selected = await input.getAttribute('aria-activedescendant')
+  await input.press('Control+.')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(
+    await input.getAttribute('aria-activedescendant'),
+    'choice-pinTab',
+  )
+  await page.keyboard.press('PageDown')
+  assert.notEqual(
+    await input.getAttribute('aria-activedescendant'),
+    'choice-pinTab',
+  )
+  await page.keyboard.type('pin')
+  assert.equal(
+    await input.getAttribute('aria-activedescendant'),
+    'choice-pinTab',
+  )
+  await page.keyboard.press('Escape')
+  assert.equal(await input.getAttribute('aria-activedescendant'), selected)
+  await page.keyboard.type(' :')
+  await screen('filters')
+  await page.keyboard.type('this window')
+  await page.keyboard.press('Enter')
+  await button(/Remove filter · This window/).waitFor()
+  assert.equal(await input.inputValue(), 'project')
+  assert.equal(await page.getByRole('option').count(), 3)
+  await screen('filtered')
+  await page.keyboard.press('Escape')
+  await input.fill('')
+  await page.keyboard.type(':aud')
+  await page.keyboard.press('Enter')
+  await button(/Remove filter · Playing audio/).waitFor()
+  await page.keyboard.press('Backspace')
+  assert.equal(await button(/Remove filter/).count(), 0)
+  await page.keyboard.type('>settings')
+  await page.keyboard.press('Enter')
+  await button('Keyboard').waitFor()
+  await back()
+  await page.keyboard.type('>keyboard')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Keyboard', pressed: true }).waitFor()
+  await back()
+  await page.keyboard.type(':history docs')
+  await page.keyboard.press('Enter')
+  await button(/Allow · History/).waitFor()
+  await back()
   await input.fill('docs project !issues :here')
   assert.equal(await page.getByRole('option').count(), 1)
   await input.press('Control+Space')
@@ -35,9 +83,10 @@ export async function checkActions(page, worker) {
   await action('actions')
   await action('pinTab')
   await page.getByRole('option').waitFor({ state: 'detached' })
+  await input.press('Escape')
   await input.fill('project')
   await input.press('Control+ArrowDown')
-  assert.equal(await input.inputValue(), ':recent')
+  await button(/Remove filter · Recently used/).waitFor()
   await input.press('Escape')
   assert.equal(await input.inputValue(), 'project')
   await input.press('Control+Space')
@@ -60,6 +109,7 @@ export async function checkActions(page, worker) {
   await button(/Confirm closure · 1/).click()
   await input.waitFor()
   await page.getByRole('option').first().waitFor({ state: 'detached' })
+  await input.press('Escape')
   await input.fill('docs')
   assert.equal(await page.getByRole('option').count(), 1)
   await action('actions')
@@ -124,6 +174,7 @@ export async function checkActions(page, worker) {
   await page.getByRole('option').waitFor()
   await input.press('Alt+Shift+M')
   await page.getByRole('option').waitFor({ state: 'detached' })
+  await input.press('Escape')
   await input.fill('project')
   console.log(
     'Search, mark, pin, mute, duplicate, close, permissions, shortcuts and workspaces passed',

@@ -1,5 +1,7 @@
 {
-  "confirmDelete": { "message": "Confirm deletion" },
+  "confirmDelete": {
+    "message": "Confirm deletion"
+  },
   "language": {
     "message": "en"
   },
@@ -21,8 +23,11 @@
   "results": {
     "message": "Open tabs"
   },
+  "searchHint": {
+    "message": "Search tabs or type > for actions"
+  },
   "instructions": {
-    "message": "Use the arrow keys to select a tab, Enter to open it and Escape to close."
+    "message": "Arrows select a tab. Enter opens it. Type : for filters or > for actions. Escape goes back."
   },
   "loading": {
     "message": "Loading tabs…"
@@ -332,7 +337,7 @@
     "message": "Filters"
   },
   "filterHelp": {
-    "message": "Combine filters with words in any order. Use ! to exclude a word. Ctrl or ⌘ + click marks tabs."
+    "message": "Tabs after this change"
   },
   "audio": {
     "message": "Playing audio"
@@ -350,7 +355,7 @@
     "message": "Other windows"
   },
   "sleeping": {
-    "message": "Unloaded"
+    "message": "Sleeping"
   },
   "duplicates": {
     "message": "Duplicates"
@@ -474,5 +479,86 @@
   },
   "recording": {
     "message": "Press keys…"
+  },
+  "navigate": {
+    "message": "Navigate"
+  },
+  "goBack": {
+    "message": "Back"
+  },
+  "choose": {
+    "message": "Choose"
+  },
+  "findFilter": {
+    "message": "Find a filter or source…"
+  },
+  "findAction": {
+    "message": "Search actions and filters…"
+  },
+  "keyboardShortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "findWindow": {
+    "message": "Find a window…"
+  },
+  "noChoices": {
+    "message": "No matches. Try another word or press Esc."
+  },
+  "applyFilter": {
+    "message": "Apply filter"
+  },
+  "removeFilter": {
+    "message": "Remove filter"
+  },
+  "afterToggle": {
+    "message": "tabs after this change"
+  },
+  "clearFilterHelp": {
+    "message": "Press Esc to clear filters."
+  },
+  "refineSearch": {
+    "message": "Narrow your search…"
+  },
+  "general": {
+    "message": "More actions"
+  },
+  "selectedTab": {
+    "message": "Selected tab"
+  },
+  "recentTabs": {
+    "message": "Recently used"
+  },
+  "audioHelp": {
+    "message": "Tabs playing sound right now"
+  },
+  "mutedHelp": {
+    "message": "Tabs you have silenced"
+  },
+  "pinnedHelp": {
+    "message": "Tabs pinned to the tab bar"
+  },
+  "hereHelp": {
+    "message": "Only tabs in the window you are using"
+  },
+  "otherHelp": {
+    "message": "Tabs open in a different window"
+  },
+  "sleepingHelp": {
+    "message": "Tabs unloaded to free up memory"
+  },
+  "recentHelp": {
+    "message": "Tabs used in the last seven days, newest first"
+  },
+  "duplicatesHelp": {
+    "message": "Pages open more than once"
+  },
+  "bookmarksHelp": {
+    "message": "Search pages saved in your browser"
+  },
+  "historyHelp": {
+    "message": "Search pages visited in the last seven days"
+  },
+  "sessionsHelp": {
+    "message": "Find a recently closed tab to restore"
   }
 }

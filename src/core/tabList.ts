@@ -1,7 +1,8 @@
 import type { Tabs } from 'webextension-polyfill'
-import { filters } from './actions'
+import { type Filter, filters } from './actions'
 import { duplicateGroups } from './addresses'
 import type { Preferences } from './preferences'
+import { splitQuery, toggleFilter } from './query'
 import { prepareTab, searchTabs } from './search'
 
 export type Tab = Partial<
@@ -70,25 +71,19 @@ export function findTabs(
   currentWindowId?: number,
   frequency: Record<number, number> = {},
 ) {
-  const words = query.trim().split(/\s+/)
-  const active = filters.filter((key) =>
-    words.some((w) => w.toLowerCase() === `:${key}`),
-  )
-  const terms = words.filter(
-    (w) => !active.some((key) => w.toLowerCase() === `:${key}`),
-  )
+  const { active, text } = splitQuery(query)
+  const terms = text.trim().split(/\s+/)
   const alias = prefs.aliases.find(
     (entry) => entry.name === terms[0]?.toLowerCase(),
   )
   if (alias) terms[0] = alias.domain
-  const duplicates = active.includes('duplicates')
-    ? new Set(
-        duplicateGroups(
-          items.map((item) => item.tab),
-          prefs.ignoreTracking,
-        ).flat(),
-      )
-    : null
+  const accepts = filterMatcher(
+    items,
+    prefs,
+    history,
+    currentWindowId,
+    active.includes('duplicates'),
+  )
   const matches = items.filter(({ tab, url }) => {
     if (
       alias &&
@@ -96,32 +91,7 @@ export function findTabs(
       !url.hostname.endsWith(`.${alias.domain}`)
     )
       return false
-    return active.every((key) => {
-      switch (key) {
-        case 'audio':
-          return tab.audible
-        case 'muted':
-          return tab.mutedInfo?.muted
-        case 'pinned':
-          return tab.pinned
-        case 'here':
-          return tab.windowId === currentWindowId
-        case 'other':
-          return tab.windowId !== currentWindowId
-        case 'sleeping':
-          return tab.discarded
-        case 'duplicates':
-          return duplicates?.has(tab)
-        case 'recent':
-          return (
-            tab.id != null &&
-            history[tab.id] &&
-            (prefs.recentScope === 'all' || tab.windowId === currentWindowId)
-          )
-        default:
-          return false
-      }
-    })
+    return active.every((key) => accepts(tab, key))
   })
   const recent = active.includes('recent')
   const browserOrder = !query.trim() && prefs.order === 'browser'
@@ -139,4 +109,70 @@ export function findTabs(
   if (browserOrder)
     for (const r of results) r.lastAccess = history[r.tab.id ?? -1] ?? 0
   return results
+}
+
+function filterMatcher(
+  items: TabList,
+  prefs: Preferences,
+  history: Record<number, number>,
+  windowId: number | undefined,
+  includeDuplicates: boolean,
+) {
+  const duplicates = includeDuplicates
+    ? new Set(
+        duplicateGroups(
+          items.map((item) => item.tab),
+          prefs.ignoreTracking,
+        ).flat(),
+      )
+    : null
+  return (tab: Tab, key: Filter) => {
+    switch (key) {
+      case 'audio':
+        return !!tab.audible
+      case 'muted':
+        return !!tab.mutedInfo?.muted
+      case 'pinned':
+        return !!tab.pinned
+      case 'here':
+        return tab.windowId === windowId
+      case 'other':
+        return tab.windowId !== windowId
+      case 'sleeping':
+        return !!tab.discarded
+      case 'duplicates':
+        return !!duplicates?.has(tab)
+      case 'recent':
+        return (
+          tab.id != null &&
+          !!history[tab.id] &&
+          (prefs.recentScope === 'all' || tab.windowId === windowId)
+        )
+    }
+  }
+}
+
+// Search the words once, then count the result of each possible toggle.
+// Duplicate groups are always based on the full visible scope.
+export function countFilters(
+  items: TabList,
+  query: string,
+  history: Record<number, number>,
+  prefs: Preferences,
+  windowId?: number,
+) {
+  const { active, text } = splitQuery(query)
+  const candidates = text.trim()
+    ? findTabs(items, text, history, prefs, windowId)
+    : items
+  const accepts = filterMatcher(items, prefs, history, windowId, true)
+  const counts = {} as Record<Filter, number>
+  for (const key of filters) {
+    const next = toggleFilter(active, key)
+    let count = 0
+    for (const { tab } of candidates)
+      if (next.every((filter) => accepts(tab, filter))) count++
+    counts[key] = count
+  }
+  return counts
 }

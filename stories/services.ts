@@ -21,9 +21,10 @@ export function demoServices(
     },
     listen: () => () => {},
     lookup: async (source, text) =>
-      [{ title: `Demo · ${source}`, url: `https://${source}.test/` }].filter(
-        (link) => link.title.includes(text),
-      ),
+      [
+        { title: `Demo · ${source}`, url: `https://${source}.test/` },
+        { title: `Project · ${source}`, url: `https://${source}.test/project` },
+      ].filter((link) => link.title.includes(text)),
     async open(link) {
       feedback.value = link.url
     },

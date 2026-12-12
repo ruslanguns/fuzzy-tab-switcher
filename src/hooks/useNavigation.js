@@ -41,7 +41,7 @@ export function useNavigation(resultsSignal, onSelect, wrap = true) {
         selectIndex(index + (event.shiftKey ? -1 : 1))
         break
       case 'Enter':
-        onSelect(results[index])
+        if (!event.repeat) onSelect(results[index])
         break
       default:
         return

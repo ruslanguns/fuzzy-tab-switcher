@@ -92,11 +92,22 @@ export function AudioIcon() {
   )
 }
 
+const mutedPath = 'M3 9h4l5-5v16l-5-5H3z M16 10l5 5m0-5-5 5'
+const pinnedPath = 'M8 3h8l-1 7 4 4H5l4-4z M12 14v7'
+const duplicatesPath = 'M9 8h11v13H9z M15 5V3H4v13h2'
 const actionPaths = {
+  duplicates: duplicatesPath,
+  pinned: pinnedPath,
+  muted: mutedPath,
+  audio: 'M3 9h4l5-5v16l-5-5H3z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12',
+  here: 'M3 4h18v16H3z M3 9h18 M6 6.5h.1',
+  other: 'M3 8h13v13H3z M8 5V3h13v13h-2 M3 12h13',
+  recent: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2',
+  sleeping: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
   markTab: 'M4 4h16v16H4z M8 12l3 3 6-7',
-  copyUrl: 'M9 8h11v13H9z M15 5V3H4v13h2',
-  pinTab: 'M8 3h8l-1 7 4 4H5l4-4z M12 14v7',
-  muteTab: 'M3 9h4l5-5v16l-5-5H3z M16 10l5 5m0-5-5 5',
+  copyUrl: duplicatesPath,
+  pinTab: pinnedPath,
+  muteTab: mutedPath,
   duplicateTab: 'M4 5h16v14H4z M4 8h16 M12 11v5m-2.5-2.5h5',
   moveTo: 'M12 5H4v15h15v-7 M12 12l8-8m-6 0h6v6',
   closeTabs: 'M6 6l12 12M6 18 18 6',
@@ -121,6 +132,23 @@ export function ActionIcon({ action }: { action: keyof typeof actionPaths }) {
       strokeLinecap='round'
     >
       <path d={actionPaths[action]} />
+    </svg>
+  )
+}
+
+export function FilterIcon() {
+  return (
+    <svg
+      aria-hidden='true'
+      width='16'
+      height='16'
+      viewBox='0 0 24 24'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      fill='none'
+    >
+      <path d='M3 5h18M6 12h12m-9 7h6' />
     </svg>
   )
 }

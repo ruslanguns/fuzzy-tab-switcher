@@ -10,6 +10,7 @@ export function TabList({
   onHover,
   preferences,
   source,
+  hasFilters,
   marked,
   onMark,
 }) {
@@ -58,7 +59,9 @@ export function TabList({
         onClick={(event) =>
           event.ctrlKey || event.metaKey ? onMark(result.tab) : onSelect(result)
         }
-        onMouseMove={() => onHover(index)}
+        onMouseMove={(event) => {
+          if (event.movementX || event.movementY) onHover(index)
+        }}
       />
     )
   })
@@ -99,6 +102,7 @@ export function TabList({
           class='py-10 text-center text-sm text-muted-foreground'
         >
           {t('noTabs')}
+          {hasFilters && <p class='mt-2 text-xs'>{t('clearFilterHelp')}</p>}
         </div>
       )}
     </>

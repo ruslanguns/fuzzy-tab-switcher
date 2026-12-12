@@ -107,6 +107,13 @@ try {
   await check("document.activeElement?.matches('[role=combobox]')")
   await (await find('[role=combobox]')).sendKeys('fuzzy')
   await find('[role=option][aria-selected=true]')
+  await (await find('[aria-controls=tabs]')).sendKeys(' :')
+  await check("document.activeElement?.matches('[aria-controls=choices]')")
+  await (await find('[aria-controls=choices]')).sendKeys('here', Key.RETURN)
+  await find('button[aria-label="Remove filter · This window"]')
+  await check("document.activeElement?.value==='fuzzy'")
+  await (await find('[aria-controls=tabs]')).sendKeys(Key.ESCAPE)
+  await check(`!document.querySelector('button[aria-label^="Remove filter"]')`)
   await click('button[name=actions]')
   await click('button[name=markTab]')
   await check(

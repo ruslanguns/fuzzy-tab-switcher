@@ -1,5 +1,5 @@
 import { t } from '../../i18n'
-import { SettingsIcon } from './Icons'
+import { FilterIcon, SettingsIcon } from './Icons'
 
 export function Shortcut({ shortcut, label }) {
   return (
@@ -30,39 +30,60 @@ export function Shortcut({ shortcut, label }) {
   )
 }
 
+const keycap =
+  'rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[0.6875rem] font-semibold text-muted-foreground'
+const footerButton =
+  'flex min-h-8 items-center gap-1.5 rounded-lg px-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
 export function CommandHelp({
-  shortcuts,
   onSettings,
   showShortcuts,
   onActions,
+  onFilters,
+  actionShortcut,
   marked = 0,
 }) {
   return (
-    <footer class='flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-secondary/40 px-4 py-2 text-xs text-muted-foreground'>
-      {showShortcuts ? (
-        <>
-          <Shortcut shortcut={shortcuts.toggle} label={t('openClose')} />
-          <Shortcut shortcut={shortcuts.quickSwitch} label={t('back')} />
-        </>
-      ) : (
-        <span>Fuzzy Tab Switcher</span>
-      )}
+    <footer class='@container flex shrink-0 flex-wrap items-center gap-1 border-t border-border bg-secondary/40 px-2 py-1.5 text-xs text-muted-foreground'>
       <button
         type='button'
-        class='flex min-h-7 items-center gap-1.5 rounded-md px-1 font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
+        class={footerButton}
+        title={t('settings')}
         onClick={onSettings}
       >
         <SettingsIcon />
-        {t('settings')}
+        <span class='@max-[26rem]:sr-only'>{t('settings')}</span>
+      </button>
+      {showShortcuts && (
+        <span class='ms-1 hidden items-center gap-1 @min-[25rem]:flex'>
+          <kbd class={keycap}>↑</kbd>
+          <kbd class={keycap}>↓</kbd>
+          {t('navigate')}
+        </span>
+      )}
+      <button
+        type='button'
+        class={`${footerButton} ms-auto text-foreground`}
+        onClick={onFilters}
+        name='filters'
+      >
+        <FilterIcon />
+        {t('filters')}
+        {showShortcuts && <kbd class={keycap}>:</kbd>}
       </button>
       <button
         type='button'
         name='actions'
         onClick={onActions}
-        class='min-h-7 rounded-md bg-muted px-2 font-medium text-foreground hover:bg-selection focus-visible:outline-2 focus-visible:outline-ring'
+        class={`${footerButton} bg-selection text-match`}
       >
         {t('actions')}
         {marked > 0 && ` · ${marked}`}
+        {showShortcuts &&
+          (actionShortcut?.labels ?? ['>']).map((key) => (
+            <kbd key={key} class={keycap}>
+              {key === 'Period' ? '.' : key}
+            </kbd>
+          ))}
       </button>
     </footer>
   )

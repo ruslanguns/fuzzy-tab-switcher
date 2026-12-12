@@ -3,7 +3,8 @@ import type { ComponentProps } from 'preact'
 import { useEffect } from 'preact/hooks'
 import { filters, supportedFilter } from '../../core/actions'
 import type { Services } from '../../core/library'
-import { matchesShortcut } from '../../core/shortcuts'
+import { palettePrompt, splitQuery, withFilters } from '../../core/query'
+import { matchesShortcut, parseShortcut } from '../../core/shortcuts'
 import { useNavigation } from '../../hooks/useNavigation'
 import type { usePreferences } from '../../hooks/usePreferences'
 import type { useTabs } from '../../hooks/useTabs'
@@ -63,8 +64,8 @@ export function Popup({
     selectedIndex,
     selectIndex,
     resetSelection,
-    settings: () => {
-      settingsPage.value = 'searchPrefs'
+    settings: (page) => {
+      settingsPage.value = page
       settingsOpen.value = true
     },
   })
@@ -79,17 +80,39 @@ export function Popup({
         event.preventDefault()
         if (event.key === 'Escape' && settingsOpen.value)
           settingsOpen.value = false
-        else if (event.key !== 'Escape' || !tools.escape()) onClose()
+        else if (event.key !== 'Escape') onClose()
+        else if (!tools.escape()) {
+          const { text, active } = splitQuery(query.value)
+          if (active.length) {
+            query.value = text
+            resetSelection()
+          } else onClose()
+        }
       }
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [onClose, shortcuts, settingsOpen])
 
+  const { text, active } = splitQuery(query.value)
   const onKeyDown = (event: KeyboardEvent) => {
-    if (tools.keyDown(event)) return
+    if (event.defaultPrevented || event.isComposing || tools.keyDown(event))
+      return
+    const last = active.at(-1)
+    if (
+      event.key === 'Backspace' &&
+      !text &&
+      last &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey
+    ) {
+      event.preventDefault()
+      if (!event.repeat) tools.applyFilter(last)
+      return
+    }
     if (event.key === 'Tab' && !preferences.value.tabNavigation) return
-    if (!event.isComposing && !event.defaultPrevented) handleKeyDown(event)
+    handleKeyDown(event)
   }
 
   if (isLoading.value || status.value === 'loading') {
@@ -129,14 +152,24 @@ export function Popup({
     <main class='flex max-h-[600px] w-[500px] max-w-full flex-col bg-background font-sans text-foreground antialiased'>
       <Search
         source={tools.source?.source}
-        value={query.value}
+        value={text}
+        active={active}
+        remove={tools.applyFilter}
         count={results.length}
         activeId={selected ? `tab-${selected.tab.id}` : undefined}
-        onInput={(e: Event & { currentTarget: HTMLInputElement }) => {
-          resetSelection()
+        onInput={(e: InputEvent & { currentTarget: HTMLInputElement }) => {
+          const value = e.currentTarget.value
+          const prompt = !e.isComposing && palettePrompt(value)
           switchFailed.value = false
+          if (prompt) {
+            if (prompt.base !== text.trimEnd()) resetSelection()
+            query.value = withFilters(prompt.base, active)
+            tools.showPalette(prompt.mode, prompt.term)
+            return
+          }
+          if (value.trimEnd() !== text.trimEnd()) resetSelection()
           tools.editing()
-          query.value = e.currentTarget.value
+          query.value = withFilters(value, active)
         }}
         onKeyDown={onKeyDown}
       />
@@ -159,6 +192,7 @@ export function Popup({
       )}
       <TabList
         source={tools.source?.source}
+        hasFilters={active.length > 0}
         marked={tools.marked}
         onMark={tools.mark}
         results={results}
@@ -170,7 +204,11 @@ export function Popup({
       <CommandHelp
         onActions={() => tools.invoke('actions')}
         marked={tools.markedCount}
-        shortcuts={shortcuts.value}
+        onFilters={() => tools.showPalette('filters')}
+        actionShortcut={parseShortcut(
+          preferences.value.bindings.actions,
+          shortcutControls.mac,
+        )}
         showShortcuts={preferences.value.showShortcuts}
         onSettings={() => {
           settingsPage.value = undefined

@@ -2,6 +2,7 @@ import { useSignal } from '@preact/signals'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import type { Filter } from '../../core/actions'
 import { defaults, type Preferences } from '../../core/preferences'
+import { toggleFilter } from '../../core/query'
 import type { readShortcuts } from '../../core/shortcuts'
 import type { usePreferences } from '../../hooks/usePreferences'
 import { t } from '../../i18n'
@@ -97,20 +98,13 @@ export function Settings({
     <SettingToggle
       key={filter}
       name={filter}
-      label={`:${filter} · ${t(filter)}`}
+      label={filter === 'recent' ? t('recentTabs') : t(filter)}
       checked={preferences.initialFilters.includes(filter)}
-      onChange={(checked) => {
-        const previous = preferences.initialFilters.filter(
-          (v) =>
-            v !== filter &&
-            !(
-              checked &&
-              ((filter === 'here' && v === 'other') ||
-                (filter === 'other' && v === 'here'))
-            ),
-        )
-        change({ initialFilters: checked ? [...previous, filter] : previous })
-      }}
+      onChange={() =>
+        change({
+          initialFilters: toggleFilter(preferences.initialFilters, filter),
+        })
+      }
     />
   )
   const finishReset = (restore: boolean) => {

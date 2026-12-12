@@ -161,6 +161,9 @@ for (const locale of ['en', 'es', 'ar']) {
     await input.press('ArrowDown')
     await checkSelected(0)
     await input.press('Tab')
+    assert.ok(await settings.evaluate((el) => el === document.activeElement))
+    await page.keyboard.press('Shift+Tab')
+    await input.press('ArrowDown')
     await checkSelected(1)
     const selected = await input.getAttribute('aria-activedescendant')
     const firstOption = await options.first().getAttribute('id')
@@ -369,6 +372,16 @@ async function checkSettings(page, locale) {
   assert.ok(await page.locator('input[name=showUrls]').isChecked())
   await button('Keyboard', 'Teclado').click()
   await screen('keyboard')
+  await page.locator('input[name=tabNavigation]').check()
+  await back.click()
+  await page.getByRole('combobox').fill('project')
+  await page.getByRole('combobox').press('Tab')
+  assert.equal(
+    await page.getByRole('option').nth(1).getAttribute('aria-selected'),
+    'true',
+  )
+  await settings.click()
+  await button('Keyboard', 'Teclado').click()
   await page.locator('input[name=tabNavigation]').uncheck()
   await back.click()
   await page.getByRole('combobox').fill('project')

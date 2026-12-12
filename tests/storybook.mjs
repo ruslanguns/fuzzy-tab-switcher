@@ -47,6 +47,12 @@ try {
   )
   for (const { id } of stories) {
     await story(id)
+    if (
+      ['screens-switcher--filter-picker', 'screens-switcher--actions'].includes(
+        id,
+      )
+    )
+      await page.locator('[aria-controls=choices]').waitFor()
     await page.evaluate(axe.source)
     await checkAccessibility(page, '#storybook-root')
     if (id === 'foundations-tokens--colors') await capture('tokens')
@@ -65,6 +71,23 @@ try {
     }
   }
   console.log(`${stories.length} stories rendered and checked with axe`)
+  await story('screens-switcher--playground', 'theme:dark;language:es')
+  await page.locator('html.dark[lang=es]').waitFor()
+  await page.keyboard.type(':')
+  await capture('filters')
+  await page.keyboard.type('sonido')
+  await page.keyboard.press('Enter')
+  await page
+    .getByRole('button', { name: /Quitar filtro · Con sonido/ })
+    .waitFor()
+  assert.equal(await page.getByRole('option').count(), 1)
+  await page.keyboard.type('>silenciar')
+  await page.keyboard.press('Enter')
+  await page
+    .getByRole('combobox', { name: 'Buscar pestañas abiertas' })
+    .waitFor()
+  await page.keyboard.press('Control+.')
+  await page.locator('[name=muteTab]').getByText('Activar sonido').waitFor()
   await story('screens-switcher--matches', 'theme:dark;language:es')
   await page.locator('html.dark[lang=es]').waitFor()
   await page.evaluate(axe.source)
@@ -86,6 +109,22 @@ try {
   await story('screens-switcher--sources')
   await search.press('Enter')
   await page.getByRole('button', { name: 'Allow · Bookmarks' }).click()
+  await page.getByText('Demo · bookmarks').waitFor()
+  await page.evaluate(axe.source)
+  await checkAccessibility(page, '#storybook-root')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(
+    await page
+      .locator('[aria-controls=links]')
+      .getAttribute('aria-activedescendant'),
+    'link-1',
+  )
+  await page.keyboard.press('Enter')
+  await page
+    .locator('.sample')
+    .filter({ hasText: 'https://bookmarks.test/project' })
+    .waitFor()
+  await search.press('Enter')
   await page.getByText('Demo · bookmarks').waitFor()
   await page.getByRole('button', { name: 'Revoke · Bookmarks' }).click()
   await page.getByText('Demo · bookmarks').waitFor({ state: 'detached' })
@@ -125,8 +164,9 @@ try {
   await capture('keyboard-editor')
   await key.press('Enter')
   await page.getByText(/Vista previa actualizada/).waitFor()
+  await page.locator('main kbd').getByText('J', { exact: true }).waitFor()
   await page.keyboard.press('Escape')
-  await page.locator('footer kbd').getByText('J', { exact: true }).waitFor()
+  await page.getByRole('combobox').waitFor()
 
   await page.setViewportSize({ width: 1320, height: 960 })
   await page.goto(base)

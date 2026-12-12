@@ -10,6 +10,7 @@ import {
 } from '../../core/library'
 import type { Preferences } from '../../core/preferences'
 import type { Tab } from '../../core/tabList'
+import { useChoiceNavigation } from '../../hooks/useChoiceNavigation'
 import { t } from '../../i18n'
 import { chip, hint, inputStyle, Panel, primary, row } from './Panel'
 
@@ -19,9 +20,11 @@ export function Library({
   back,
   initial,
   engine,
+  wrap,
   settings,
 }: Props & {
   initial?: { source: Source | 'web'; text: string }
+  wrap: boolean
   engine: Preferences['engine']
   settings: () => void
 }) {
@@ -36,11 +39,17 @@ export function Library({
   const refresh = useSignal(0)
   const source = active.value
   const text = query.value
+  const { index, select, navigate, current } = useChoiceNavigation(
+    links.value.length,
+    wrap,
+  )
+  const selected = links.value[index]
   const search = useRef<HTMLInputElement>(null)
   useEffect(() => {
     search.current?.focus()
   }, [source, granted.value])
   const clear = () => {
+    select(0)
     links.value = []
     granted.value = false
     refresh.value++
@@ -109,7 +118,16 @@ export function Library({
   const field = (
     <input
       ref={search}
-      type='search'
+      type='text'
+      {...(source === 'web'
+        ? {}
+        : {
+            role: 'combobox',
+            'aria-expanded': !!selected,
+            'aria-controls': 'links',
+            'aria-autocomplete': 'list' as const,
+            'aria-activedescendant': selected ? `link-${index}` : undefined,
+          })}
       autoComplete='off'
       spellcheck={false}
       aria-label={t(source)}
@@ -117,17 +135,14 @@ export function Library({
       class={inputStyle}
       value={text}
       onKeyDown={(event) => {
-        if (
-          source !== 'web' &&
-          !event.isComposing &&
-          event.key === 'Enter' &&
-          links.value[0]
-        ) {
+        if (source === 'web' || event.isComposing || navigate(event)) return
+        if (event.key === 'Enter' && selected) {
           event.preventDefault()
-          open(links.value[0])
+          if (!event.repeat) open(selected)
         }
       }}
       onInput={(e) => {
+        select(0)
         links.value = []
         query.value = e.currentTarget.value
       }}
@@ -150,10 +165,7 @@ export function Library({
               active.value = key
             }}
           >
-            {t(key)}{' '}
-            <span class='font-mono'>
-              :{key === 'sessions' ? 'closed' : key}
-            </span>
+            {t(key)}
           </button>
         ))}
       </div>
@@ -200,23 +212,39 @@ export function Library({
                   ? t('looking')
                   : links.value.length || t('noLinks')}
               </output>
-              {links.value.map((link) => (
-                <button
-                  type='button'
-                  key={link.sessionId ?? link.url}
-                  class={row}
-                  onClick={() => open(link)}
-                >
-                  <span class='min-w-0'>
-                    <span class='block truncate font-medium'>
-                      {link.title || link.url}
+              <div
+                role='listbox'
+                id='links'
+                aria-label={t(source)}
+                hidden={!selected}
+              >
+                {links.value.map((link, i) => (
+                  <button
+                    type='button'
+                    key={link.sessionId ?? link.url}
+                    class={`${row} aria-selected:bg-selection`}
+                    ref={i === index ? current : null}
+                    role='option'
+                    tabIndex={-1}
+                    id={`link-${i}`}
+                    aria-selected={i === index}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onMouseMove={(e) => {
+                      if (e.movementX || e.movementY) select(i)
+                    }}
+                    onClick={() => open(link)}
+                  >
+                    <span class='min-w-0'>
+                      <span class='block truncate font-medium'>
+                        {link.title || link.url}
+                      </span>
+                      <span class='block truncate text-xs text-muted-foreground'>
+                        {link.url}
+                      </span>
                     </span>
-                    <span class='block truncate text-xs text-muted-foreground'>
-                      {link.url}
-                    </span>
-                  </span>
-                </button>
-              ))}
+                  </button>
+                ))}
+              </div>
             </>
           )}
         </>

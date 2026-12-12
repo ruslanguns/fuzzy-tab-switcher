@@ -40,7 +40,7 @@ export const defaults: Preferences = {
   showIcons: true,
   showIndicators: true,
   showShortcuts: true,
-  tabNavigation: true,
+  tabNavigation: false,
   excluded: [],
   aliases: [],
 }
