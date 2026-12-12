@@ -87,10 +87,8 @@ export function App() {
     }
   }
 
-  const { selectedIndex, handleKeyDown } = useNavigation(
-    filteredResults,
-    switchTab,
-  )
+  const { selectedIndex, selectIndex, resetSelection, handleKeyDown } =
+    useNavigation(filteredResults, switchTab)
 
   const onKeyDown = (e) => {
     if (e.isComposing) return
@@ -134,7 +132,7 @@ export function App() {
         count={results.length}
         activeId={selected ? `tab-${selected.tab.id}` : undefined}
         onInput={(e) => {
-          selectedIndex.value = 0
+          resetSelection()
           switchFailed.value = false
           query.value = e.currentTarget.value
         }}
@@ -149,9 +147,7 @@ export function App() {
         results={results}
         selectedIndex={selectedIndex.value}
         onSelect={switchTab}
-        onHover={(idx) => {
-          selectedIndex.value = idx
-        }}
+        onHover={selectIndex}
       />
       <CommandHelp
         shortcuts={shortcuts.value}

@@ -67,6 +67,14 @@ for (const locale of ['en', 'es']) {
     await assertHistory(worker, windowId, first, third)
     const page = await context.newPage()
     page.on('pageerror', (error) => console.error(error))
+    await page.addInitScript(() => {
+      window.fullQueries = 0
+      const query = chrome.tabs.query.bind(chrome.tabs)
+      chrome.tabs.query = (filter, ...args) => {
+        if (Object.keys(filter).length === 0) window.fullQueries++
+        return query(filter, ...args)
+      }
+    })
     await page.goto(popupUrl)
     const input = page.getByRole('combobox')
     await input.waitFor()
@@ -106,6 +114,33 @@ for (const locale of ['en', 'es']) {
     await checkSelected(0)
     await input.press('Tab')
     await checkSelected(1)
+    const selected = await input.getAttribute('aria-activedescendant')
+    const firstOption = await options.first().getAttribute('id')
+    const firstUrl = await worker.evaluate(
+      async (id) => (await chrome.tabs.get(id)).url,
+      Number(firstOption.slice(4)),
+    )
+    const changed = context.pages().find((tab) => tab.url() === firstUrl)
+    const title = await changed.title()
+    await changed.evaluate(() => {
+      document.title = 'Unrelated'
+    })
+    await options.nth(2).waitFor({ state: 'detached' })
+    await checkSelected(0)
+    assert.equal(await input.getAttribute('aria-activedescendant'), selected)
+    await changed.evaluate((original) => {
+      document.title = original
+    }, title)
+    await options.nth(2).waitFor()
+    await checkSelected(1)
+    const created = await worker.evaluate(() =>
+      chrome.tabs.create({ active: false, url: 'https://proj-extra.test/' }),
+    )
+    await options.nth(3).waitFor()
+    await worker.evaluate((id) => chrome.tabs.remove(id), created.id)
+    await options.nth(3).waitFor({ state: 'detached' })
+    assert.equal(await input.getAttribute('aria-activedescendant'), selected)
+    assert.equal(await page.evaluate(() => window.fullQueries), 1)
     await input.fill('project')
     await checkSelected(0)
     await page.evaluate(axe.source)
@@ -138,7 +173,7 @@ for (const locale of ['en', 'es']) {
     assert.equal(await input.getAttribute('aria-expanded'), 'false')
     await input.fill('issues')
     await checkSelected(0)
-    await Promise.all([page.waitForEvent('close'), input.press('Enter')])
+    await Promise.all([page.waitForEvent('close'), page.keyboard.down('Enter')])
     const [active] = await worker.evaluate(() =>
       chrome.tabs.query({ active: true, lastFocusedWindow: true }),
     )

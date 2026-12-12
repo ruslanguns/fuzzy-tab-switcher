@@ -1,12 +1,21 @@
-import { useSignal, useSignalEffect } from '@preact/signals'
+import { useComputed, useSignal } from '@preact/signals'
 
 export function useNavigation(resultsSignal, onSelect) {
-  const selectedIndex = useSignal(0)
-
-  useSignalEffect(() => {
-    if (selectedIndex.value >= resultsSignal.value.length)
-      selectedIndex.value = 0
+  const selectedId = useSignal(null)
+  const selectedIndex = useComputed(() => {
+    const id = selectedId.value
+    if (id === null) return 0
+    return Math.max(
+      0,
+      resultsSignal.value.findIndex((result) => result.tab.id === id),
+    )
   })
+  const selectIndex = (index) => {
+    selectedId.value = resultsSignal.value[index]?.tab.id ?? null
+  }
+  const resetSelection = () => {
+    selectedId.value = null
+  }
 
   const handleKeyDown = (event) => {
     const results = resultsSignal.value
@@ -15,14 +24,14 @@ export function useNavigation(resultsSignal, onSelect) {
     const last = results.length - 1
     switch (event.key) {
       case 'ArrowDown':
-        selectedIndex.value = index === last ? 0 : index + 1
+        selectIndex(index === last ? 0 : index + 1)
         break
       case 'ArrowUp':
-        selectedIndex.value = index === 0 ? last : index - 1
+        selectIndex(index === 0 ? last : index - 1)
         break
       case 'Tab':
         if (event.shiftKey ? index === 0 : index === last) return
-        selectedIndex.value += event.shiftKey ? -1 : 1
+        selectIndex(index + (event.shiftKey ? -1 : 1))
         break
       case 'Enter':
         onSelect(results[index])
@@ -33,5 +42,5 @@ export function useNavigation(resultsSignal, onSelect) {
     event.preventDefault()
   }
 
-  return { selectedIndex, handleKeyDown }
+  return { selectedIndex, selectIndex, resetSelection, handleKeyDown }
 }
