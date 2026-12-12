@@ -62,6 +62,10 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: HUSKY=0 npm ci --no-fund --no-audit
       - run: npm run release && npm run lint:firefox
+      - uses: ruslanguns/ci-templates/store-listing@d91ec6f94bf2cec011435afe8944e50f83e57de3
+        with:
+          version: ${{ steps.source.outputs.version }}
+          chrome: dist/chrome
       - uses: ruslanguns/ci-templates/webextension@c64a08696e2ac4abe90e4ca83bfdb774d79348fc
         id: verified
         with:

@@ -26,6 +26,14 @@ If Chrome already received the ZIP, check **Package → Draft** and save any req
 - **GitHub** — keep the release key in `DEFAULT` and the matching armored public key in `EXTENSION_PUBLIC_KEY`. Test both store lookups with `status` before setting repository variable `STORES_READY=true`.
 - **Safari** — on a trusted Mac configure Xcode signing for the app and extension, Mac Installer Distribution, fastlane and the [App Store Connect API key](https://docs.fastlane.tools/app-store-connect-api/). Export `ASC_KEY_PATH` (absolute fastlane JSON path) and `APPLE_TEAM_ID`. Import the trusted public release key into GPG. Verify the listing for `dev.ruso.FuzzyTabSwitcher`.
 
+## English and Spanish listings
+
+Update [listing.json](../store/listing.json) with each version. Keep both languages, notes, captions and permission explanations together. After a UI change, run `npm run build:chrome` and `node scripts/store-screenshots.mjs` with Playwright Chromium installed. Review both sets of images before committing.
+
+Run `bash scripts/distribute.sh listing 1.2.0` after building Chrome. The release job checks the same inputs and prints the localized Chrome dashboard fields with links to the screenshots. Apply changes in **Store listing** and **Privacy** before requesting review. A confirmed draft needs no new upload.
+
+Firefox submission syncs both translations and fills missing gallery entries. Review any existing images manually before replacing them. Safari uses the same copy with Mac-specific instructions and renders the app icon from the packaged logo. Supply native Mac screenshots separately in App Store Connect.
+
 ## Check Safari from Linux or macOS
 
 For a read-only check with Node 24 and pass, omit `ASC_KEY_PATH`. Replace the example prefix with the one containing `issuer-id`, `distribution/key-id` and `distribution/private-key`. Keep the administration key separate.

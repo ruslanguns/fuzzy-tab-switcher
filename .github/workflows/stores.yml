@@ -66,7 +66,7 @@ jobs:
           access_token_lifetime: 300s
           access_token_scopes: ${{ inputs.mode == 'submit' && 'https://www.googleapis.com/auth/chromewebstore' || 'https://www.googleapis.com/auth/chromewebstore.readonly' }}
       - if: inputs.mode != 'submit'
-        uses: ruslanguns/ci-templates/publish-extension@f58caec6c3daab8f7f19d556d85f043f3801068a
+        uses: ruslanguns/ci-templates/publish-extension@d91ec6f94bf2cec011435afe8944e50f83e57de3
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
@@ -78,7 +78,7 @@ jobs:
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_ACCESS_TOKEN: ${{ steps.identity.outputs.access_token }}
       - if: inputs.mode == 'submit'
-        uses: ruslanguns/ci-templates/publish-extension@f58caec6c3daab8f7f19d556d85f043f3801068a
+        uses: ruslanguns/ci-templates/publish-extension@d91ec6f94bf2cec011435afe8944e50f83e57de3
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
@@ -113,7 +113,7 @@ jobs:
       - uses: ruslanguns/ci-templates/setup-js@5443fd928e6094e86ced158f41d0b179f9cb4f37
         with:
           node: '24'
-      - uses: ruslanguns/ci-templates/publish-extension@f58caec6c3daab8f7f19d556d85f043f3801068a
+      - uses: ruslanguns/ci-templates/publish-extension@d91ec6f94bf2cec011435afe8944e50f83e57de3
         with:
           prefix: fuzzy-tab-switcher
           fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
@@ -123,6 +123,7 @@ jobs:
         env:
           EXTENSION_PUBLIC_KEY: ${{ secrets.EXTENSION_PUBLIC_KEY }}
           CONFIRM_VERSION: ${{ inputs.mode == 'submit' && inputs.version || '' }}
+          STORE_LISTING_DIR: store
           FIREFOX_ADDON_ID: ruslan-fts@ruso.dev
           AMO_ISSUER: ${{ inputs.mode != 'verify' && secrets.AMO_ISSUER || '' }}
           AMO_SECRET: ${{ inputs.mode != 'verify' && secrets.AMO_SECRET || '' }}

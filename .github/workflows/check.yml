@@ -55,7 +55,8 @@ jobs:
       - run: npm ci --no-fund --no-audit
       - run: sudo /usr/bin/safaridriver --enable
       - run: npm run test:safari
-      - name: Build unsigned Safari app and extension
+      - name: Generate the Safari project
+        id: native
         run: |
           tool=safari-web-extension-packager
           if ! xcrun --find "$tool" >/dev/null 2>&1; then
@@ -64,6 +65,14 @@ jobs:
           xcrun "$tool" "$PWD/dist/safari" --project-location "$RUNNER_TEMP/fts" \
             --app-name FuzzyTabSwitcher --bundle-identifier dev.ruso.FuzzyTabSwitcher \
             --macos-only --swift --copy-resources --no-open --no-prompt
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: ruslanguns/ci-templates/store-listing@d91ec6f94bf2cec011435afe8944e50f83e57de3
+        with:
+          version: ${{ steps.native.outputs.version }}
+          safari: dist/safari
+          project: ${{ runner.temp }}/fts
+      - name: Build unsigned Safari app and extension
+        run: |
           project=$(find "$RUNNER_TEMP/fts" -name '*.xcodeproj' -print -quit)
           # The generated Swift tests use concurrency but default to macOS 10.14.
           xcodebuild -project "$project" -alltargets -configuration Debug \

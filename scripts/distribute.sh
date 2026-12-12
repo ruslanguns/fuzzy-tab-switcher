@@ -7,6 +7,7 @@ export VERSION=${2:?Usage: bash scripts/distribute.sh verify VERSION}
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ( $mode == status && $VERSION =~ ^[0-9]+\.[0-9]+$ ) ]]
 export GITHUB_REPOSITORY=ruslanguns/fuzzy-tab-switcher
 export STORE=safari PREFIX=fuzzy-tab-switcher SAFARI_APP_NAME=FuzzyTabSwitcher
+export STORE_LISTING_DIR="$PWD/store" SAFARI_USE_EXTENSION_ICON=true
 export SAFARI_BUNDLE_ID=dev.ruso.FuzzyTabSwitcher
 export FINGERPRINT=994F16D9E7E32D68818328BB18687CD4DFDC68D4
 
@@ -29,6 +30,7 @@ export_installer() {
 }
 
 case "$mode" in
+  listing) node "$work/publish-extension/listing.mjs" store "$VERSION" dist/chrome; exit ;;
   export) export_installer "$PWD/$PREFIX-v$VERSION-safari.pkg"; exit ;;
   status) deliver status; exit ;;
   verify) ;;
@@ -60,7 +62,7 @@ case "$mode" in
       gh run watch "$id" --repo "$GITHUB_REPOSITORY" --exit-status --interval 15
     fi
     ;;
-  *) echo 'Choose verify, status, export, safari or all.' >&2; exit 1 ;;
+  *) echo 'Choose listing, verify, status, export, safari or all.' >&2; exit 1 ;;
 esac
 if ! git show-ref --verify --quiet "refs/tags/v$VERSION"; then
   git fetch -q https://github.com/ruslanguns/fuzzy-tab-switcher.git "refs/tags/v$VERSION:refs/tags/v$VERSION"
