@@ -19,7 +19,7 @@ export async function checkActions(page, worker) {
   await input.fill('project')
   await input.press('ArrowDown')
   const selected = await input.getAttribute('aria-activedescendant')
-  await input.press('Control+.')
+  await input.press('Tab')
   await page.keyboard.press('ArrowDown')
   assert.equal(
     await input.getAttribute('aria-activedescendant'),
@@ -67,7 +67,7 @@ export async function checkActions(page, worker) {
   await input.fill('docs project !issues :here')
   assert.equal(await page.getByRole('option').count(), 1)
   await input.press('Control+Space')
-  await input.press('Control+.')
+  await input.press('Tab')
   await page
     .locator('button[name=clearMarks],button[name=markTab]')
     .first()
@@ -98,7 +98,7 @@ export async function checkActions(page, worker) {
   await screen('close-review')
   await back()
   await input.press('Escape')
-  await input.fill('docs')
+  await input.fill('project docs')
   await action('actions')
   await action('duplicateTab')
   await input.fill('docs :duplicates')
@@ -110,7 +110,7 @@ export async function checkActions(page, worker) {
   await input.waitFor()
   await page.getByRole('option').first().waitFor({ state: 'detached' })
   await input.press('Escape')
-  await input.fill('docs')
+  await input.fill('project docs')
   assert.equal(await page.getByRole('option').count(), 1)
   await action('actions')
   await action('workspaces')

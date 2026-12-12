@@ -23,7 +23,7 @@ Press <kbd>Alt</kbd>+<kbd>K</kbd>, type a few letters, hit <kbd>Enter</kbd>. Sea
 
 - **Switch tabs** — Use ↑ and ↓ to choose a result, then press Enter. Alt + Q takes you back to the previous tab.
 - **Find the tab playing music** — Type `:`, then `audio`. Press Enter to apply the filter. Esc clears it.
-- **Act on a tab** — Highlight it, press Ctrl + . (⌘ + . on Mac), type `pin` and press Enter. Type `>` to browse all actions.
+- **Act on a tab** — Highlight it, press Tab, type `pin` and press Enter. Type `>` to browse all actions.
 
 Search stays local. Optional sources ask for permission. Web search is off by default.
 

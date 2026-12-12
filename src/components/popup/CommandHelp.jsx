@@ -1,6 +1,6 @@
 import { shortcutLabel } from '../../core/shortcuts'
 import { t } from '../../i18n'
-import { ActionIcon, FilterIcon, SettingsIcon } from './Icons'
+import { ActionIcon, SettingsIcon } from './Icons'
 
 export function Shortcut({ shortcut, label }) {
   return (
@@ -42,7 +42,15 @@ export function keepSearchFocus(event) {
     ?.focus({ preventScroll: true })
 }
 
-function Command({ name, label, icon, keys, onClick, marked = 0 }) {
+export function Command({
+  name,
+  label,
+  icon,
+  keys,
+  onClick,
+  buttonRef,
+  marked = 0,
+}) {
   const title = keys ? `${label} (${keys})` : label
   const content = (
     <>
@@ -65,7 +73,7 @@ function Command({ name, label, icon, keys, onClick, marked = 0 }) {
     </>
   )
   const layout =
-    'inline-flex min-h-8 items-center justify-center gap-1 whitespace-nowrap'
+    'inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap'
   if (!onClick)
     return (
       <span class={layout} title={title}>
@@ -76,9 +84,10 @@ function Command({ name, label, icon, keys, onClick, marked = 0 }) {
     <button
       type='button'
       name={name}
+      ref={buttonRef}
       title={title}
       onClick={onClick}
-      class={`${layout} min-w-8 cursor-pointer rounded-md px-1 hover:bg-selection hover:text-match focus-visible:outline-2 focus-visible:outline-ring`}
+      class={`${layout} min-w-8 cursor-pointer rounded-md px-1.5 hover:bg-selection hover:text-match focus-visible:outline-2 focus-visible:outline-ring`}
     >
       {content}
     </button>
@@ -89,7 +98,6 @@ export function CommandHelp({
   onSettings,
   showShortcuts,
   onActions,
-  onFilters,
   shortcuts,
   settingsShortcut,
   actionShortcut,
@@ -108,7 +116,7 @@ export function CommandHelp({
         © Ruslan Gonzalez
       </span>
       {showShortcuts && globals.length > 0 && (
-        <div class='flex flex-wrap items-center gap-x-3'>
+        <div class='flex flex-wrap items-center gap-x-4'>
           {globals.map((key) => (
             <Command
               key={key}
@@ -126,13 +134,6 @@ export function CommandHelp({
           icon={<SettingsIcon />}
           keys={showShortcuts && shortcutLabel(settingsShortcut)}
           onClick={onSettings}
-        />
-        <Command
-          name='filters'
-          label={t('filters')}
-          icon={<FilterIcon />}
-          keys={showShortcuts && ':'}
-          onClick={onFilters}
         />
         <Command
           name='actions'

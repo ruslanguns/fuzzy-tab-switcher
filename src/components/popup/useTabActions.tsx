@@ -1,5 +1,6 @@
 import type { ReadonlySignal, Signal } from '@preact/signals'
 import { useSignal } from '@preact/signals'
+import { useRef } from 'preact/hooks'
 import type { Action, Filter } from '../../core/actions'
 import { cleanupPlan } from '../../core/addresses'
 import { type Operation, type Services, sourceQuery } from '../../core/library'
@@ -52,6 +53,7 @@ export function useTabActions({
   const page = useSignal<
     'actions' | 'filters' | 'sources' | 'workspaces' | 'moveTo' | 'closeTabs'
   >()
+  const focusFilters = useRef(false)
   const term = useSignal('')
   const requestedSource = useSignal<ReturnType<typeof sourceQuery>>()
   const marks = useSignal(new Set<number>())
@@ -308,6 +310,10 @@ export function useTabActions({
           <Commands
             mode={page.value}
             initial={term.value}
+            advance={() => {
+              focusFilters.current = true
+              back()
+            }}
             tabs={tabs}
             prefs={p}
             query={query.value}
@@ -343,6 +349,7 @@ export function useTabActions({
   }
   return {
     panel: content(),
+    focusFilters,
     showPalette,
     applyFilter,
     mark,

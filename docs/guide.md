@@ -11,7 +11,7 @@ Press **Alt + K** or select the toolbar icon. Start typing, choose with **↑ �
 | `:` | Lists filters with descriptions and the number of tabs each would show |
 | `project :` | Shows the same choices for tabs matching “project” |
 
-Type part of a filter name and press **Enter**. Keep typing to narrow the results or add another filter. Each filter appears below the search box. Press **Backspace** in an empty box to remove the last filter. **Esc** backs out of the current panel, cancels recent navigation, clears marks or filters, then closes the popup.
+Select the filter icon next to the search field or type `:`. Type part of a filter name and press **Enter**. Keep typing to narrow the results or add another filter. Each filter appears below the search box. Press **Backspace** in an empty box to remove the last filter. **Esc** backs out of the current panel, cancels recent navigation, clears marks or filters, then closes the popup.
 
 <details>
 <summary>Filter shortcuts and matching rules</summary>
@@ -32,7 +32,7 @@ Available filters depend on your browser and search scope. Matching ignores acce
 
 ## Act on tabs
 
-With a tab highlighted, press **Ctrl + .** or type `>` after a space. Search for an action such as **Mute** or **Move to window**. Choose with the arrows and press Enter. Esc returns to your search.
+With a tab highlighted, press **Tab** or type `>` after a space. Search for an action such as **Mute** or **Move to window**. Choose with the arrows and press Enter. Esc returns to your search.
 
 - **Select several tabs** with Ctrl + Space or Ctrl + click. Marks stay when you change the search.
 - **Close tabs** shows a review before closing. Pinned tabs stay open.
@@ -65,6 +65,6 @@ While the switcher is open, press **Ctrl + ,** (⌘ + , on macOS) or select the 
 
 - **Appearance** controls the theme, popup language, row density, URLs, site icons, audio indicators and shortcut hints. Hiding URLs keeps them searchable.
 - **Search** chooses which windows to include and how to order the initial list. Add an alias such as `gh` for `github.com` and type `gh` to see just that domain and its subdomains. Exclusions take precedence over aliases.
-- **Keyboard** shows the browser's assignments. By default, Tab moves to the controls. Enable Tab navigation to step through results with Tab and Shift + Tab. Existing preferences are preserved.
+- **Keyboard** shows the browser's assignments. By default, Tab opens Actions. Press Tab again to focus the filter button beside the search field. Choose **Results** to step through matches with Tab and Shift + Tab, or **Controls** to move directly to the buttons.
 
 Preferences are saved locally. Restoring defaults also clears aliases and exclusions after confirmation. It leaves browser shortcuts, optional permissions, saved workspaces and recent tab activity intact.

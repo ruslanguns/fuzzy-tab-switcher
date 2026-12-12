@@ -127,7 +127,20 @@ export function Popup({
       if (!event.repeat) tools.applyFilter(last)
       return
     }
-    if (event.key === 'Tab' && !preferences.value.tabNavigation) return
+    if (event.key === 'Tab') {
+      if (
+        preferences.value.tabMode === 'actions' &&
+        !event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        event.preventDefault()
+        if (!event.repeat) tools.showPalette('actions')
+        return
+      }
+      if (preferences.value.tabMode !== 'tabResults') return
+    }
     handleKeyDown(event)
   }
 
@@ -170,6 +183,10 @@ export function Popup({
         source={tools.source?.source}
         value={text}
         active={active}
+        tabMode={preferences.value.tabMode}
+        showShortcuts={preferences.value.showShortcuts}
+        onFilters={() => tools.showPalette('filters')}
+        focusFilters={tools.focusFilters}
         remove={tools.applyFilter}
         count={results.length}
         activeId={selected ? `tab-${selected.tab.id}` : undefined}
@@ -220,9 +237,10 @@ export function Popup({
       <CommandHelp
         onActions={() => tools.invoke('actions')}
         marked={tools.markedCount}
-        onFilters={() => tools.showPalette('filters')}
         actionShortcut={parseShortcut(
-          preferences.value.bindings.actions,
+          preferences.value.tabMode === 'actions'
+            ? 'Tab'
+            : preferences.value.bindings.actions,
           shortcutControls.mac,
         )}
         showShortcuts={preferences.value.showShortcuts}

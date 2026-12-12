@@ -44,7 +44,7 @@ Built with [Preact](https://preactjs.com) + Signals, [Tailwind CSS](https://tail
 
 Run `npm run storybook` and open [localhost:6006](http://localhost:6006), or use the [published catalog](https://ruslanguns.github.io/fuzzy-tab-switcher/).
 
-- Start in **Screens → Switcher → Playground**. Search for `project`, use the arrow keys and press Enter. Press Ctrl + . to search for actions or type `:` to see filters. The catalog simulates tab activation, closing and shortcut management. It uses synthetic tabs and in-memory settings.
+- Start in **Screens → Switcher → Playground**. Search for `project`, use the arrow keys and press Enter. Press Tab to search for actions or type `:` to see filters. The catalog simulates tab activation, closing and shortcut management. It uses synthetic tabs and in-memory settings.
 - Open **Screens → Settings → Keyboard**, select **Edit**, choose a modifier and a letter, then **Try shortcut**. The updated keycaps appear in Keyboard. The demo keeps the assignment in memory.
 - Select English or Spanish and a theme in the toolbar. These choices stand in for the browser language and system theme. In the popup, open Settings and press Escape to return to the same search. Changing story controls resets the demo.
 - Explore **Patterns**, **Components** and **Foundations** for domain rules, keyboard labels, site icons, switches and the shared CSS tokens. Use **Docs** for usage notes and **Accessibility** for automated checks.

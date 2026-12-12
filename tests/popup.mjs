@@ -152,10 +152,16 @@ for (const locale of ['en', 'es', 'ar']) {
       'Alt+K',
       'Alt+Q',
       'Ctrl+,',
-      ':',
-      'Ctrl+.',
+      'Tab',
     ])
-    assert.equal(await footer.locator('[title] svg').count(), 5)
+    assert.equal(await footer.locator('[title] svg').count(), 4)
+    const filterButton = page.locator('button[name=filters]')
+    assert.equal(await filterButton.locator('kbd').textContent(), ':')
+    assert.ok(
+      await input.evaluate(
+        (el) => el.parentElement.querySelector('button[name=filters]') !== null,
+      ),
+    )
     assert.ok((await footer.boundingBox()).height < 50)
     await input.dispatchEvent('keydown', {
       key: ',',
@@ -184,7 +190,7 @@ for (const locale of ['en', 'es', 'ar']) {
     assert.equal(await input.inputValue(), 'project')
     assert.ok(await input.evaluate((el) => el === document.activeElement))
     for (const command of ['actions', 'filters']) {
-      await page.locator(`footer button[name=${command}]`).click()
+      await page.locator(`button[name=${command}]`).click()
       await page.locator('#palette-help').click()
       await page.keyboard.press('ArrowDown')
       assert.equal(
@@ -200,20 +206,20 @@ for (const locale of ['en', 'es', 'ar']) {
     await input.press('ArrowUp')
     await checkSelected(2)
     await input.press('Tab')
+    await page.locator('[aria-controls=choices]').waitFor()
+    await page.keyboard.press('Tab')
     assert.ok(
-      await page
-        .getByRole('button', {
-          name: locale === 'es' ? 'Configuración' : 'Settings',
-        })
-        .evaluate((el) => el === document.activeElement),
+      await filterButton.evaluate((el) => el === document.activeElement),
     )
-    await page.keyboard.press('Shift+Tab')
-    await input.press('ArrowDown')
-    await checkSelected(0)
-    await input.press('Tab')
+    await page.keyboard.press('Tab')
     assert.ok(await settings.evaluate((el) => el === document.activeElement))
     await page.keyboard.press('Shift+Tab')
-    await input.press('ArrowDown')
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('ArrowDown')
+    await checkSelected(0)
+    await input.press('Tab')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('ArrowDown')
     await checkSelected(1)
     const selected = await input.getAttribute('aria-activedescendant')
     const firstOption = await options.first().getAttribute('id')
@@ -296,6 +302,8 @@ for (const locale of ['en', 'es', 'ar']) {
     assert.equal(await input.getAttribute('aria-activedescendant'), null)
     assert.equal(await input.getAttribute('aria-expanded'), 'false')
     await input.press('Tab')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
     assert.ok(await settings.evaluate((el) => el === document.activeElement))
     await page.keyboard.press('Enter')
     await checkSettings(page, locale)
@@ -424,7 +432,7 @@ async function checkSettings(page, locale) {
   assert.ok(await page.locator('input[name=showUrls]').isChecked())
   await button('Keyboard', 'Teclado').click()
   await screen('keyboard')
-  await page.locator('input[name=tabNavigation]').check()
+  await page.locator('input[name=tabMode][value=tabResults] + span').click()
   await back.click()
   await page.getByRole('combobox').fill('project')
   await page.getByRole('combobox').press('Tab')
@@ -434,10 +442,16 @@ async function checkSettings(page, locale) {
   )
   await settings.click()
   await button('Keyboard', 'Teclado').click()
-  await page.locator('input[name=tabNavigation]').uncheck()
+  await page.locator('input[name=tabMode][value=tabControls] + span').click()
   await back.click()
   await page.getByRole('combobox').fill('project')
   await page.getByRole('combobox').press('Tab')
+  assert.ok(
+    await page
+      .locator('button[name=filters]')
+      .evaluate((el) => el === document.activeElement),
+  )
+  await page.keyboard.press('Tab')
   assert.ok(await settings.evaluate((el) => el === document.activeElement))
   await settings.click()
   await button('Keyboard', 'Teclado').click()

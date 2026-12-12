@@ -23,6 +23,7 @@ export type Choice = {
 type Props = {
   mode: 'filters' | 'actions' | 'moveTo'
   initial?: string
+  advance?: () => void
   context?: string
   items: Choice[]
   wrap: boolean
@@ -32,6 +33,7 @@ type Props = {
 export function Palette({
   mode,
   initial = '',
+  advance,
   context,
   items,
   wrap,
@@ -106,6 +108,11 @@ export function Palette({
               event.altKey
             )
               return
+            if (event.key === 'Tab' && !event.shiftKey && advance) {
+              event.preventDefault()
+              if (!event.repeat) advance()
+              return
+            }
             if (event.key === 'Backspace' && !term.value) {
               event.preventDefault()
               back()
@@ -220,6 +227,11 @@ export function Palette({
         <span>
           <kbd>Esc</kbd> {t('goBack')}
         </span>
+        {advance && (
+          <span>
+            <kbd>Tab</kbd> {t('filters')}
+          </span>
+        )}
         {selected && (
           <span class='ms-auto flex items-center gap-1.5 font-medium text-match'>
             <EnterIcon />

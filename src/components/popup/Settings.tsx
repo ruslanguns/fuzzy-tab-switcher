@@ -34,7 +34,6 @@ const appearanceToggles = [
 ] as const
 type Toggle =
   | (typeof appearanceToggles)[number]
-  | 'tabNavigation'
   | 'wrapNavigation'
   | 'typos'
   | 'ignoreTracking'
@@ -72,6 +71,7 @@ export function Settings({
   )
   const choices = <
     K extends
+      | 'tabMode'
       | 'theme'
       | 'language'
       | 'scope'
@@ -205,10 +205,11 @@ export function Settings({
                 shortcutControls={shortcutControls}
               />
             </div>
-            {toggle('tabNavigation')}
+            {choices('tabMode', ['actions', 'tabResults', 'tabControls'])}
             {toggle('wrapNavigation')}
             <p class='text-xs leading-relaxed text-muted-foreground'>
-              {t('instructions')}
+              {t('instructions')}{' '}
+              {preferences.tabMode === 'actions' && t('tabActionsHelp')}
             </p>
             <LocalShortcuts
               preferences={preferences}

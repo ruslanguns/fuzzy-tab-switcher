@@ -24,7 +24,7 @@
     "message": "Pestañas abiertas"
   },
   "searchHint": {
-    "message": "Buscar pestañas o escribir > para ver acciones"
+    "message": "Buscar pestañas…"
   },
   "instructions": {
     "message": "Usa las flechas para elegir y pulsa Intro para abrir. Escribe : para filtrar o > para ver acciones. Esc vuelve atrás."
@@ -156,9 +156,6 @@
   },
   "browser": {
     "message": "Orden de pestañas"
-  },
-  "tabNavigation": {
-    "message": "Recorrer resultados con Tab"
   },
   "aliasTitle": {
     "message": "Alias de búsqueda"
@@ -560,5 +557,20 @@
   },
   "sessionsHelp": {
     "message": "Recuperar una pestaña cerrada recientemente"
+  },
+  "alternateActions": {
+    "message": "Acciones · atajo adicional"
+  },
+  "tabActionsHelp": {
+    "message": "Tab abre Acciones. Pulsa Tab otra vez para ir a Filtros."
+  },
+  "tabMode": {
+    "message": "Función de Tab"
+  },
+  "tabResults": {
+    "message": "Resultados"
+  },
+  "tabControls": {
+    "message": "Controles"
   }
 }

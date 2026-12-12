@@ -24,7 +24,7 @@
     "message": "Open tabs"
   },
   "searchHint": {
-    "message": "Search tabs or type > for actions"
+    "message": "Search open tabs…"
   },
   "instructions": {
     "message": "Arrows select a tab. Enter opens it. Type : for filters or > for actions. Escape goes back."
@@ -156,9 +156,6 @@
   },
   "browser": {
     "message": "Tab order"
-  },
-  "tabNavigation": {
-    "message": "Move through results with Tab"
   },
   "aliasTitle": {
     "message": "Search aliases"
@@ -560,5 +557,20 @@
   },
   "sessionsHelp": {
     "message": "Find a recently closed tab to restore"
+  },
+  "alternateActions": {
+    "message": "Actions · extra shortcut"
+  },
+  "tabActionsHelp": {
+    "message": "Tab opens actions. Press Tab again to focus Filters."
+  },
+  "tabMode": {
+    "message": "Tab key"
+  },
+  "tabResults": {
+    "message": "Results"
+  },
+  "tabControls": {
+    "message": "Controls"
   }
 }

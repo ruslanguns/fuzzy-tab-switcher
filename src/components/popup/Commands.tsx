@@ -37,6 +37,7 @@ const sourceHelp = {
 type Props = {
   mode: 'filters' | 'actions'
   initial: string
+  advance: () => void
   tabs: PopupTabs
   prefs: Preferences
   mac: boolean
@@ -57,6 +58,7 @@ type Props = {
 export function Commands({
   mode,
   initial,
+  advance,
   tabs,
   prefs,
   query,
@@ -185,6 +187,7 @@ export function Commands({
     <Palette
       mode={mode}
       initial={initial}
+      advance={mode === 'actions' ? advance : undefined}
       items={items}
       wrap={prefs.wrapNavigation}
       back={back}

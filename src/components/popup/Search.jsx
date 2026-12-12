@@ -1,11 +1,16 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { t } from '../../i18n'
-import { SearchIcon } from './Icons'
+import { Command } from './CommandHelp'
+import { FilterIcon, SearchIcon } from './Icons'
 
 export function Search({
   value,
   onInput,
   onKeyDown,
+  onFilters,
+  focusFilters,
+  showShortcuts,
+  tabMode,
   activeId,
   count,
   source,
@@ -13,14 +18,20 @@ export function Search({
   remove,
 }) {
   const input = useRef(null)
+  const filter = useRef(null)
   useLayoutEffect(() => {
-    input.current?.focus()
+    if (focusFilters.current) {
+      focusFilters.current = false
+      filter.current?.focus()
+    } else input.current?.focus()
   }, [])
 
   return (
     <>
-      <div class='@container flex shrink-0 items-center gap-3 border-b border-border px-4 text-muted-foreground focus-within:border-match focus-within:text-match'>
-        <SearchIcon />
+      <div class='@container flex shrink-0 items-center gap-2 border-b border-border ps-4 pe-2 text-muted-foreground focus-within:border-match focus-within:text-match'>
+        <span class='@max-[16rem]:hidden'>
+          <SearchIcon />
+        </span>
         <input
           ref={input}
           type='text'
@@ -41,7 +52,8 @@ export function Search({
           class='min-w-0 flex-1 bg-transparent py-3.5 text-base text-foreground outline-none placeholder:text-muted-foreground'
         />
         <span class='sr-only' id='instructions'>
-          {t('instructions')} {active.length > 0 && t('clearFilterHelp')}
+          {t('instructions')} {tabMode === 'actions' && t('tabActionsHelp')}{' '}
+          {active.length > 0 && t('clearFilterHelp')}
         </span>
         <output
           aria-atomic='true'
@@ -61,6 +73,18 @@ export function Search({
             t('manyTabs', count.toLocaleString())
           )}
         </output>
+        <span
+          class={`shrink-0 rounded-md text-xs @max-[22rem]:[&_kbd]:sr-only ${active.length ? 'bg-selection text-match' : 'text-muted-foreground'}`}
+        >
+          <Command
+            name='filters'
+            buttonRef={filter}
+            label={t('filters')}
+            icon={<FilterIcon />}
+            keys={showShortcuts && ':'}
+            onClick={onFilters}
+          />
+        </span>
       </div>
       {active.length > 0 && (
         <div class='flex max-h-28 shrink-0 flex-wrap gap-1.5 overflow-auto border-b border-border px-4 py-2'>

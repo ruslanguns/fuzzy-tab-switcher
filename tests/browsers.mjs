@@ -120,7 +120,8 @@ try {
   await click('#palette-help')
   await check("document.activeElement?.matches('[aria-controls=choices]')")
   await (await find('[aria-controls=choices]')).sendKeys(Key.ESCAPE)
-  await click('button[name=actions]')
+  await (await find('[aria-controls=tabs]')).sendKeys(Key.TAB)
+  await check("document.activeElement?.matches('[aria-controls=choices]')")
   await click('button[name=markTab]')
   await check(
     "document.querySelector('button[name=actions]')?.textContent.includes('1')",
@@ -158,7 +159,7 @@ try {
   )
   await screen('search')
   await click('nav button:nth-child(3)')
-  await find('input[name=tabNavigation]')
+  await find('input[name=tabMode]')
   if (target === 'firefox') {
     await click('button[name=quickSwitch]')
     await option('modifier', 'Alt+Shift')
