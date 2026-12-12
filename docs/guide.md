@@ -61,7 +61,7 @@ The popup shows **Not assigned** for an empty shortcut and **Unavailable** when 
 
 ## Settings
 
-Open **Settings** from the footer. Press **Esc** to return to the same search.
+While the switcher is open, press **Ctrl + ,** (⌘ + , on macOS) or select the gear in the footer. Press **Esc** to return to your search. Hover over a footer icon to see its command. The two browser shortcuts reflect your current assignments.
 
 - **Appearance** controls the theme, popup language, row density, URLs, site icons, audio indicators and shortcut hints. Hiding URLs keeps them searchable.
 - **Search** chooses which windows to include and how to order the initial list. Add an alias such as `gh` for `github.com` and type `gh` to see just that domain and its subdomains. Exclusions take precedence over aliases.

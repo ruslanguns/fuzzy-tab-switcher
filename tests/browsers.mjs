@@ -114,6 +114,12 @@ try {
   await check("document.activeElement?.value==='fuzzy'")
   await (await find('[aria-controls=tabs]')).sendKeys(Key.ESCAPE)
   await check(`!document.querySelector('button[aria-label^="Remove filter"]')`)
+  await click('footer > span')
+  await check("document.activeElement?.matches('[aria-controls=tabs]')")
+  await click('button[name=filters]')
+  await click('#palette-help')
+  await check("document.activeElement?.matches('[aria-controls=choices]')")
+  await (await find('[aria-controls=choices]')).sendKeys(Key.ESCAPE)
   await click('button[name=actions]')
   await click('button[name=markTab]')
   await check(

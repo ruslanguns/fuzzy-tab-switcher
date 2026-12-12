@@ -96,6 +96,9 @@ const mutedPath = 'M3 9h4l5-5v16l-5-5H3z M16 10l5 5m0-5-5 5'
 const pinnedPath = 'M8 3h8l-1 7 4 4H5l4-4z M12 14v7'
 const duplicatesPath = 'M9 8h11v13H9z M15 5V3H4v13h2'
 const actionPaths = {
+  toggle: 'M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+  quickSwitch: 'M3 8h18l-4-4 M21 16H3l4 4',
+  actions: 'M4 5l7 7-7 7 M13 19h8',
   duplicates: duplicatesPath,
   pinned: pinnedPath,
   muted: mutedPath,
@@ -121,7 +124,7 @@ export function ActionIcon({ action }: { action: keyof typeof actionPaths }) {
   return (
     <svg
       aria-hidden='true'
-      class='shrink-0 text-match'
+      class='shrink-0'
       width='16'
       height='16'
       viewBox='0 0 24 24'

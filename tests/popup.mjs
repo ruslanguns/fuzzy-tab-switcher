@@ -147,6 +147,56 @@ for (const locale of ['en', 'es', 'ar']) {
       )
     }
     await checkSelected(0)
+    const footer = page.locator('footer')
+    assert.deepEqual(await footer.locator('kbd').allTextContents(), [
+      'Alt+K',
+      'Alt+Q',
+      'Ctrl+,',
+      ':',
+      'Ctrl+.',
+    ])
+    assert.equal(await footer.locator('[title] svg').count(), 5)
+    assert.ok((await footer.boundingBox()).height < 50)
+    await input.dispatchEvent('keydown', {
+      key: ',',
+      ctrlKey: true,
+      isComposing: true,
+    })
+    assert.equal(await footer.count(), 1)
+    assert.equal(
+      await settings.getAttribute('title'),
+      locale === 'es' ? 'Configuración (Ctrl+,)' : 'Settings (Ctrl+,)',
+    )
+    await footer.getByText('© Ruslan Gonzalez').click()
+    await page.keyboard.type('ect')
+    assert.equal(await input.inputValue(), 'project')
+    await footer.getByText('Alt+Q').click()
+    await page.keyboard.press('ArrowDown')
+    await checkSelected(1)
+    await footer.click({ position: { x: 2, y: 2 } })
+    await page.keyboard.press('Control+,')
+    await page
+      .locator('input[name=theme]')
+      .first()
+      .waitFor({ state: 'attached' })
+    await page.keyboard.press('Escape')
+    await checkSelected(1)
+    assert.equal(await input.inputValue(), 'project')
+    assert.ok(await input.evaluate((el) => el === document.activeElement))
+    for (const command of ['actions', 'filters']) {
+      await page.locator(`footer button[name=${command}]`).click()
+      await page.locator('#palette-help').click()
+      await page.keyboard.press('ArrowDown')
+      assert.equal(
+        await input.getAttribute('aria-activedescendant'),
+        command === 'actions' ? 'choice-pinTab' : 'choice-muted',
+      )
+      await page.keyboard.type('xyz')
+      assert.equal(await input.inputValue(), 'xyz')
+      await page.keyboard.press('Escape')
+      await checkSelected(1)
+    }
+    await input.fill('proj')
     await input.press('ArrowUp')
     await checkSelected(2)
     await input.press('Tab')
@@ -280,7 +330,9 @@ async function checkSettings(page, locale) {
   const es = locale === 'es'
   const button = (en, spanish) =>
     page.getByRole('button', { name: es ? spanish : en, exact: true })
-  const settings = button('Settings', 'Configuración')
+  const settings = page.getByRole('button', {
+    name: es ? /^Configuración/ : /^Settings/,
+  })
   const back = button('Back to search', 'Volver al buscador')
   const screen = async (name) => {
     await checkAccessibility(page)

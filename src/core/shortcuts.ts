@@ -56,6 +56,18 @@ export function parseShortcut(shortcut: string, isMac: boolean) {
   }
 }
 
+export function shortcutLabel(shortcut: ReturnType<typeof parseShortcut>) {
+  return shortcut?.labels
+    .map((label) =>
+      label === 'Period' ? '.' : label === 'Comma' ? ',' : label,
+    )
+    .join(shortcut.isMac ? '' : '+')
+}
+
+export function settingsShortcut(mac: boolean) {
+  return parseShortcut('Ctrl+Comma', mac)
+}
+
 export function readShortcuts(commands: Commands.Command[], isMac: boolean) {
   const find = (name: string) => {
     const command = commands.find((item) => item.name === name)

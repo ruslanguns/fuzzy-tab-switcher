@@ -167,6 +167,9 @@ try {
   await page.locator('main kbd').getByText('J', { exact: true }).waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('combobox').waitFor()
+  await page.getByText('⌘J', { exact: true }).waitFor()
+  await page.keyboard.press('Meta+,')
+  await page.getByRole('heading', { name: 'Configuración' }).waitFor()
 
   await page.setViewportSize({ width: 1320, height: 960 })
   await page.goto(base)

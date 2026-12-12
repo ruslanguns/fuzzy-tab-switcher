@@ -10,8 +10,7 @@
 .specimen {
   width: min(500px, 100vw);
   background: hsl(var(--background));
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.1), 0 8px 32px hsl(228 25% 10% / 0.12);
+  outline: 1px solid hsl(var(--border));
   overflow: clip;
 }
 .sample {

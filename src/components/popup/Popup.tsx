@@ -4,7 +4,11 @@ import { useEffect } from 'preact/hooks'
 import { filters, supportedFilter } from '../../core/actions'
 import type { Services } from '../../core/library'
 import { palettePrompt, splitQuery, withFilters } from '../../core/query'
-import { matchesShortcut, parseShortcut } from '../../core/shortcuts'
+import {
+  matchesShortcut,
+  parseShortcut,
+  settingsShortcut,
+} from '../../core/shortcuts'
 import { useNavigation } from '../../hooks/useNavigation'
 import type { usePreferences } from '../../hooks/usePreferences'
 import type { useTabs } from '../../hooks/useTabs'
@@ -53,6 +57,11 @@ export function Popup({
     }
   }
   const settingsOpen = useSignal(Boolean(initialPage))
+  const mac = shortcutControls.mac
+  function openSettings(page?: SettingsProps['initialPage']) {
+    settingsPage.value = page
+    settingsOpen.value = true
+  }
   const { selectedIndex, selectIndex, resetSelection, handleKeyDown } =
     useNavigation(filteredResults, switchTab, preferences.value.wrapNavigation)
   const tools = useTabActions({
@@ -64,15 +73,22 @@ export function Popup({
     selectedIndex,
     selectIndex,
     resetSelection,
-    settings: (page) => {
-      settingsPage.value = page
-      settingsOpen.value = true
-    },
+    settings: openSettings,
   })
 
   useEffect(() => {
-    const close = (event: KeyboardEvent) => {
+    const shortcut = settingsShortcut(mac)
+    const handlePopupKey = (event: KeyboardEvent) => {
       if (event.isComposing || event.defaultPrevented) return
+      if (
+        matchesShortcut(event, shortcut) &&
+        event.target instanceof Element &&
+        event.target.closest('main')
+      ) {
+        event.preventDefault()
+        if (!event.repeat && !settingsOpen.value) openSettings()
+        return
+      }
       if (
         event.key === 'Escape' ||
         matchesShortcut(event, shortcuts.value.toggle)
@@ -90,9 +106,9 @@ export function Popup({
         }
       }
     }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [onClose, shortcuts, settingsOpen])
+    window.addEventListener('keydown', handlePopupKey)
+    return () => window.removeEventListener('keydown', handlePopupKey)
+  }, [onClose, shortcuts, settingsOpen, mac])
 
   const { text, active } = splitQuery(query.value)
   const onKeyDown = (event: KeyboardEvent) => {
@@ -210,10 +226,9 @@ export function Popup({
           shortcutControls.mac,
         )}
         showShortcuts={preferences.value.showShortcuts}
-        onSettings={() => {
-          settingsPage.value = undefined
-          settingsOpen.value = true
-        }}
+        shortcuts={shortcuts.value}
+        settingsShortcut={settingsShortcut(mac)}
+        onSettings={() => openSettings()}
       />
     </main>
   )

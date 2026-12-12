@@ -7,7 +7,11 @@ import {
 import type { Source } from '../../core/library'
 import type { Preferences } from '../../core/preferences'
 import { splitQuery } from '../../core/query'
-import { parseShortcut } from '../../core/shortcuts'
+import {
+  parseShortcut,
+  settingsShortcut,
+  shortcutLabel,
+} from '../../core/shortcuts'
 import type { Tab } from '../../core/tabList'
 import { t } from '../../i18n'
 import { ActionIcon, SearchIcon, SettingsIcon } from './Icons'
@@ -78,9 +82,7 @@ export function Commands({
     label = t(id),
     group = section,
   ) => {
-    const hint = parseShortcut(prefs.bindings[id], mac)
-      ?.labels.join(' + ')
-      .replace('Period', '.')
+    const hint = shortcutLabel(parseShortcut(prefs.bindings[id], mac))
     items.push({
       id,
       label,
@@ -130,6 +132,7 @@ export function Commands({
         id: 'settings',
         section: general,
         label: t('settings'),
+        hint: shortcutLabel(settingsShortcut(mac)),
         icon: <SettingsIcon />,
         choose: () => settings(),
       },

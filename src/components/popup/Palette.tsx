@@ -5,6 +5,7 @@ import { sourceQuery } from '../../core/library'
 import { matchChoices } from '../../core/query'
 import { useChoiceNavigation } from '../../hooks/useChoiceNavigation'
 import { t } from '../../i18n'
+import { keepSearchFocus } from './CommandHelp'
 import { BackIcon, EnterIcon } from './Icons'
 
 export type Choice = {
@@ -210,6 +211,7 @@ export function Palette({
       )}
       <footer
         id='palette-help'
+        onPointerDown={keepSearchFocus}
         class='flex shrink-0 flex-wrap items-center gap-3 border-t border-border bg-secondary/40 px-4 py-2.5 text-xs text-muted-foreground'
       >
         <span>

@@ -1,5 +1,6 @@
+import { shortcutLabel } from '../../core/shortcuts'
 import { t } from '../../i18n'
-import { FilterIcon, SettingsIcon } from './Icons'
+import { ActionIcon, FilterIcon, SettingsIcon } from './Icons'
 
 export function Shortcut({ shortcut, label }) {
   return (
@@ -30,61 +31,118 @@ export function Shortcut({ shortcut, label }) {
   )
 }
 
-const keycap =
-  'rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[0.6875rem] font-semibold text-muted-foreground'
-const footerButton =
-  'flex min-h-8 items-center gap-1.5 rounded-lg px-2 font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
+// Pointer clicks on hints and empty space should leave the caret in the
+// current search field. Tab and keyboard activation still reach the buttons.
+export function keepSearchFocus(event) {
+  if (event.button !== 0) return
+  event.preventDefault()
+  event.currentTarget
+    .closest('main')
+    ?.querySelector('input[role=combobox]')
+    ?.focus({ preventScroll: true })
+}
+
+function Command({ name, label, icon, keys, onClick, marked = 0 }) {
+  const title = keys ? `${label} (${keys})` : label
+  const content = (
+    <>
+      {icon}
+      <span class='sr-only'>{label}</span>
+      {marked > 0 && (
+        <span class='font-semibold text-match'>
+          <span class='sr-only'>{t('marked')} </span>
+          {marked}
+        </span>
+      )}
+      {keys && (
+        <kbd
+          dir='ltr'
+          class='rounded border border-border bg-background px-1 py-0.5 font-sans text-[0.6875rem] font-medium leading-4 text-foreground'
+        >
+          {keys}
+        </kbd>
+      )}
+    </>
+  )
+  const layout =
+    'inline-flex min-h-8 items-center justify-center gap-1 whitespace-nowrap'
+  if (!onClick)
+    return (
+      <span class={layout} title={title}>
+        {content}
+      </span>
+    )
+  return (
+    <button
+      type='button'
+      name={name}
+      title={title}
+      onClick={onClick}
+      class={`${layout} min-w-8 cursor-pointer rounded-md px-1 hover:bg-selection hover:text-match focus-visible:outline-2 focus-visible:outline-ring`}
+    >
+      {content}
+    </button>
+  )
+}
+
 export function CommandHelp({
   onSettings,
   showShortcuts,
   onActions,
   onFilters,
+  shortcuts,
+  settingsShortcut,
   actionShortcut,
   marked = 0,
 }) {
+  const globals = ['toggle', 'quickSwitch'].filter((key) => shortcuts[key])
   return (
-    <footer class='@container flex shrink-0 flex-wrap items-center gap-1 border-t border-border bg-secondary/40 px-2 py-1.5 text-xs text-muted-foreground'>
-      <button
-        type='button'
-        class={footerButton}
-        title={t('settings')}
-        onClick={onSettings}
+    <footer
+      onPointerDown={keepSearchFocus}
+      class='@container flex shrink-0 flex-wrap items-center justify-between gap-x-1 gap-y-0.5 border-t border-border bg-secondary/40 px-2.5 py-1.5 text-xs text-muted-foreground'
+    >
+      <span
+        class='text-[0.6875rem] leading-5'
+        title={`${t('author')} Ruslan Gonzalez`}
       >
-        <SettingsIcon />
-        <span class='@max-[26rem]:sr-only'>{t('settings')}</span>
-      </button>
-      {showShortcuts && (
-        <span class='ms-1 hidden items-center gap-1 @min-[25rem]:flex'>
-          <kbd class={keycap}>↑</kbd>
-          <kbd class={keycap}>↓</kbd>
-          {t('navigate')}
-        </span>
-      )}
-      <button
-        type='button'
-        class={`${footerButton} ms-auto text-foreground`}
-        onClick={onFilters}
-        name='filters'
-      >
-        <FilterIcon />
-        {t('filters')}
-        {showShortcuts && <kbd class={keycap}>:</kbd>}
-      </button>
-      <button
-        type='button'
-        name='actions'
-        onClick={onActions}
-        class={`${footerButton} bg-selection text-match`}
-      >
-        {t('actions')}
-        {marked > 0 && ` · ${marked}`}
-        {showShortcuts &&
-          (actionShortcut?.labels ?? ['>']).map((key) => (
-            <kbd key={key} class={keycap}>
-              {key === 'Period' ? '.' : key}
-            </kbd>
+        © Ruslan Gonzalez
+      </span>
+      {showShortcuts && globals.length > 0 && (
+        <div class='flex flex-wrap items-center gap-x-3'>
+          {globals.map((key) => (
+            <Command
+              key={key}
+              label={t(key)}
+              icon={<ActionIcon action={key} />}
+              keys={shortcutLabel(shortcuts[key])}
+            />
           ))}
-      </button>
+        </div>
+      )}
+      <div class='flex flex-wrap items-center gap-1 @max-[22rem]:[&_kbd]:sr-only'>
+        <Command
+          name='settings'
+          label={t('settings')}
+          icon={<SettingsIcon />}
+          keys={showShortcuts && shortcutLabel(settingsShortcut)}
+          onClick={onSettings}
+        />
+        <Command
+          name='filters'
+          label={t('filters')}
+          icon={<FilterIcon />}
+          keys={showShortcuts && ':'}
+          onClick={onFilters}
+        />
+        <Command
+          name='actions'
+          label={t('actions')}
+          icon={<ActionIcon action='actions' />}
+          keys={showShortcuts && (shortcutLabel(actionShortcut) || '>')}
+          marked={marked}
+          onClick={onActions}
+        />
+      </div>
     </footer>
   )
 }
