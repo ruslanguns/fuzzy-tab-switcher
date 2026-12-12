@@ -75,14 +75,16 @@ textarea:focus-visible{outline:2px solid #475ccc;outline-offset:3px}
 @media(max-width:520px){.grid{grid-template-columns:1fr}nav a:last-child{margin:0}}
 </style>
 <header><img src="${logo}" width="48" height="48" alt=""><div><h1>${escapeHtml(data.name)}</h1><small>Chrome Web Store · ${version}</small></div></header>
-<nav><a href="#es">Español</a><a href="#en">English</a><a href="#links">Enlaces</a><a href="https://chrome.google.com/webstore/devconsole/" target="_blank" rel="noopener noreferrer">Abrir panel ↗</a></nav>
+<nav><a href="#es">Español</a><a href="#en">English</a><a href="#both">EN + ES</a><a href="#links">Enlaces</a><a href="https://chrome.google.com/webstore/devconsole/" target="_blank" rel="noopener noreferrer">Abrir panel ↗</a></nav>
 <main><noscript>Para copiar un campo, pulsa dentro y usa Ctrl+A y Ctrl+C.</noscript>
-<section id="both"><h2>Para todos los idiomas</h2>
-<p>Si Google muestra un solo campo, pega esta descripción. Si puedes elegir idioma, usa las versiones individuales.</p>
+<p>Selecciona el idioma en la parte superior de la ficha. Usa la descripción y las capturas localizadas de ese idioma.</p>
+${section('es-ES', 'Español')}${section('en-US', 'English')}
+<section id="both"><h2>Texto bilingüe</h2>
 ${field('English + Español', both)}
 </section>
-${section('es-ES', 'Español')}${section('en-US', 'English')}
-<section id="links"><h2>Enlaces</h2>${field('Política de privacidad', data.privacy)}${field('Soporte', data.support)}${field('Sitio web', data.homepage)}</section></main>
+<section id="links"><h2>Campos adicionales</h2>
+<p>Deja «URL oficial» en blanco si no tienes un sitio verificado en Google Search Console.</p>
+${field('URL de la página principal', data.homepage)}${field('URL de asistencia', data.support)}${field('Política de privacidad', data.privacy)}</section></main>
 <script>
 for(const img of document.querySelectorAll('a[download] img')) img.src=img.parentElement.href
 for(const button of document.querySelectorAll('button')){
