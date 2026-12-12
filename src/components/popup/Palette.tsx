@@ -67,7 +67,7 @@ export function Palette({
   }, [])
   return (
     <main class='popup @container'>
-      <header class='flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5 focus-within:border-match'>
+      <header class='flex shrink-0 items-center gap-2 border-b border-border px-3 focus-within:border-match'>
         <button
           type='button'
           class='grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
@@ -93,7 +93,7 @@ export function Palette({
           value={term.value}
           autoComplete='off'
           spellcheck={false}
-          class='min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none placeholder:text-muted-foreground'
+          class='popup-search'
           onInput={(event) => {
             term.value = event.currentTarget.value
             select(0)

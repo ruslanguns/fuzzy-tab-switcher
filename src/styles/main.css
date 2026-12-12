@@ -39,6 +39,10 @@
     width: var(--popup-width);
     max-height: var(--popup-height);
   }
+
+  .popup-search {
+    @apply min-w-0 flex-1 bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground;
+  }
 }
 
 [role="option"][aria-selected="true"] {

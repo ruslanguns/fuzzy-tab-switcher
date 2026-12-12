@@ -49,7 +49,7 @@ export function Search({
           placeholder={t(active.length ? 'refineSearch' : 'searchHint')}
           autoComplete='off'
           spellCheck={false}
-          class='min-w-0 flex-1 bg-transparent py-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground'
+          class='popup-search'
         />
         <span class='sr-only' id='instructions'>
           {t('instructions')} {tabMode === 'actions' && t('tabActionsHelp')}{' '}
