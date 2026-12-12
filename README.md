@@ -37,7 +37,13 @@ Press <kbd>Alt</kbd>+<kbd>K</kbd>, type a few letters, hit <kbd>Enter</kbd>. Wor
 | <kbd>Enter</kbd>                            | Go to the selected tab         |
 | <kbd>Esc</kbd>                              | Close                          |
 
-In Safari on macOS they are <kbd>⌘</kbd>+<kbd>K</kbd> and <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>. If a shortcut conflicts with another app, click the toolbar icon and choose **Settings → Keyboard → Manage shortcuts**. In Chrome and Firefox, this opens the browser's shortcut editor. Select Fuzzy Tab Switcher, assign an available combination, then reopen the popup to check it. In Safari 26 or later, use **Safari → Settings → Extensions**.
+Open **Settings → Keyboard** to see the shortcuts reported by the browser.
+
+- **Firefox** — Choose **Edit** beside either action, pick a modifier and enter a letter or digit. Select **Save shortcut**. The popup checks the assignment with Firefox and updates the footer. Press **Esc** to cancel. **Manage shortcuts** opens the full browser editor for other key combinations.
+- **Chrome** — Choose **Manage shortcuts** to open the browser editor directly. Find Fuzzy Tab Switcher, change the combination and reopen the popup.
+- **Safari** — The suggested macOS shortcuts are <kbd>⌘</kbd>+<kbd>K</kbd> and <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>. Safari 26 and later lets you change them under **Safari → Settings → Extensions → Fuzzy Tab Switcher**.
+
+The editor prevents assigning the same combination to both actions. Other applications and the operating system may still reserve a combination. Test it outside the popup after saving. Restoring popup preferences leaves browser shortcuts unchanged.
 
 The popup shows **Not assigned** for an empty shortcut and **Unavailable** when the browser does not report a command. Keep the toolbar icon accessible if you clear the shortcut that opens the popup.
 
@@ -80,6 +86,13 @@ Run `npm run check` for Biome, strict TypeScript checks on migrated modules and 
 
 For the Chromium keyboard and accessibility checks, run `npx playwright install chromium` once, then `npm run test:browser`. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium binary. The tests open the built popup page in an isolated profile, exercise English and Spanish in both themes and run axe. They also check the shortcut settings link, 200% text sizing, forced colors and English fallback with right-to-left titles. They do not cover native extension shortcuts or screen readers.
 
+### Firefox and Safari checks
+
+- `npm run test:firefox` runs Firefox with geckodriver. Set `FIREFOX_BIN` and `GECKODRIVER` for custom locations. It also installs a disposable copy of the extension in a temporary profile, changes both commands through the popup and checks Firefox's assignments after reloading.
+- `npm run test:safari` uses SafariDriver on macOS. Enable **Allow Remote Automation** in Safari's developer settings first. The macOS CI job also packages the Safari extension with Xcode and builds the unsigned app.
+
+Both WebDriver runs load the compiled popup on an isolated loopback origin with test tabs, commands and storage. They check the selection controls, translated labels, themes, text enlargement, keyboard navigation and retained settings. Safari's toolbar, permissions, native shortcut assignment and VoiceOver still require testing with the installed extension.
+
 The browser selects translations from `public/_locales` with English as the fallback. Keep message keys and placeholders in sync when adding text.
 
 Built with [Preact](https://preactjs.com) + Signals, [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev).
@@ -89,6 +102,7 @@ Built with [Preact](https://preactjs.com) + Signals, [Tailwind CSS](https://tail
 Run `npm run storybook` and open [localhost:6006](http://localhost:6006), or use the [published catalog](https://ruslanguns.github.io/fuzzy-tab-switcher/).
 
 - Start in **Screens → Switcher → Playground**. Search for `project`, use the arrow keys and press Enter. The catalog simulates tab activation, closing and shortcut management. It uses synthetic tabs and in-memory settings.
+- Open **Screens → Settings → Keyboard**, select **Edit**, choose a modifier and a letter, then **Try shortcut**. Return to the search to see the updated keycaps. The demo keeps the assignment in memory.
 - Select English or Spanish and a theme in the toolbar. These choices stand in for the browser language and system theme. In the popup, open Settings and press Escape to return to the same search. Changing story controls resets the demo.
 - Explore **Patterns**, **Components** and **Foundations** for domain rules, keyboard labels, site icons, switches and the shared CSS tokens. Use **Docs** for usage notes and **Accessibility** for automated checks.
 
