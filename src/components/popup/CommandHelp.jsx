@@ -1,4 +1,3 @@
-import { useSignal } from '@preact/signals'
 import { t } from '../../i18n'
 import { SettingsIcon } from './Icons'
 
@@ -27,33 +26,6 @@ export function Shortcut({ shortcut, label }) {
         </span>
       )}
       <span>{label}</span>
-    </div>
-  )
-}
-
-export function ShortcutEditor({ shortcuts, onManageShortcuts }) {
-  const hint = useSignal(null)
-  return (
-    <div class='space-y-4'>
-      <div class='flex flex-wrap justify-between gap-3'>
-        <Shortcut shortcut={shortcuts.toggle} label={t('openClose')} />
-        <Shortcut shortcut={shortcuts.quickSwitch} label={t('back')} />
-      </div>
-      <p class='text-xs leading-relaxed text-muted-foreground'>
-        {t('keyboardHelp')}
-      </p>
-      <button
-        type='button'
-        class='rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground'
-        onClick={async () => {
-          hint.value = await onManageShortcuts()
-        }}
-      >
-        {t('manageShortcuts')}
-      </button>
-      <output class='block text-xs empty:hidden'>
-        {hint.value && t(hint.value)}
-      </output>
     </div>
   )
 }

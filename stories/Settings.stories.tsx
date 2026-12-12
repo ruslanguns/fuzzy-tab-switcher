@@ -8,7 +8,7 @@ export default {
     docs: {
       description: {
         component:
-          'Change a preference and press Escape to see the result. The toolbar simulates system appearance and browser language. Shortcut management shows the browser instructions.',
+          'Change a preference and press Escape to see the result. The toolbar simulates system appearance and browser language. Edit either shortcut, save, then return to the search to see its keycaps. Changes stay in this demo.',
       },
     },
   },

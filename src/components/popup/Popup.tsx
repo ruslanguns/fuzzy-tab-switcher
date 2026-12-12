@@ -24,7 +24,7 @@ type PopupProps = {
   onActivate: (item: Results[number]) => void | Promise<void>
   onClose: () => void
   onRetry: () => void
-  onManageShortcuts: SettingsProps['onManageShortcuts']
+  shortcutControls: SettingsProps['shortcutControls']
   initialPage?: SettingsProps['initialPage']
 }
 
@@ -36,7 +36,7 @@ export function Popup({
   onActivate,
   onClose,
   onRetry,
-  onManageShortcuts,
+  shortcutControls,
   initialPage,
 }: PopupProps) {
   const switchFailed = useSignal(false)
@@ -90,7 +90,7 @@ export function Popup({
     return (
       <Settings
         initialPage={initialPage}
-        onManageShortcuts={onManageShortcuts}
+        shortcutControls={shortcutControls}
         preferences={preferences.value}
         change={change}
         status={status.value}

@@ -101,3 +101,19 @@ export function matchesShortcut(
     event.code === `Key${key.toUpperCase()}`
   )
 }
+
+export type Bindings = ReturnType<typeof readShortcuts>
+export type BindingName = keyof Bindings
+
+export function sameShortcut(
+  a: Bindings[BindingName],
+  b: Bindings[BindingName],
+) {
+  return Boolean(
+    a &&
+      b &&
+      a.key.toUpperCase() === b.key.toUpperCase() &&
+      a.modifiers.length === b.modifiers.length &&
+      a.modifiers.every((mod) => b.modifiers.includes(mod)),
+  )
+}

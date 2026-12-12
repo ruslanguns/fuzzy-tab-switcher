@@ -2,13 +2,13 @@ import { useSignal } from '@preact/signals'
 import browser from 'webextension-polyfill'
 import { useHistory } from '../../hooks/useHistory'
 import { usePreferences } from '../../hooks/usePreferences'
-import { openShortcutSettings, useShortcuts } from '../../hooks/useShortcuts'
+import { useShortcuts } from '../../hooks/useShortcuts'
 import { useTabs } from '../../hooks/useTabs'
 import { Popup } from './Popup'
 
 export function App() {
   const query = useSignal('')
-  const shortcuts = useShortcuts()
+  const { shortcuts, shortcutControls } = useShortcuts()
   const history = useHistory()
   const settings = usePreferences()
   const tabs = useTabs(query, history, settings.preferences)
@@ -32,7 +32,7 @@ export function App() {
       }}
       onClose={() => window.close()}
       onRetry={() => window.location.reload()}
-      onManageShortcuts={openShortcutSettings}
+      shortcutControls={shortcutControls}
     />
   )
 }

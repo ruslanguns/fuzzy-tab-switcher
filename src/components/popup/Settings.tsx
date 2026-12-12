@@ -4,10 +4,11 @@ import { defaults, type Preferences } from '../../core/preferences'
 import type { readShortcuts } from '../../core/shortcuts'
 import type { usePreferences } from '../../hooks/usePreferences'
 import { t } from '../../i18n'
-import { ShortcutEditor } from './CommandHelp'
+import { ChoiceGroup } from './ChoiceGroup'
 import { DomainRules } from './DomainRules'
 import { BackIcon } from './Icons'
 import { SettingToggle } from './SettingToggle'
+import { type ShortcutControls, ShortcutEditor } from './ShortcutEditor'
 
 type SettingsProps = {
   preferences: Preferences
@@ -15,7 +16,7 @@ type SettingsProps = {
   shortcuts: ReturnType<typeof readShortcuts>
   status: ReturnType<typeof usePreferences>['status']['value']
   initialPage?: (typeof pages)[number]
-  onManageShortcuts: () => Promise<string | null>
+  shortcutControls: ShortcutControls
   onBack: () => void
 }
 
@@ -35,7 +36,7 @@ export function Settings({
   shortcuts,
   status,
   initialPage = 'appearance',
-  onManageShortcuts,
+  shortcutControls,
   onBack,
 }: SettingsProps) {
   const page = useSignal(initialPage)
@@ -59,30 +60,20 @@ export function Settings({
       onChange={(checked) => change({ [key]: checked })}
     />
   )
-  const select = <K extends 'language' | 'scope' | 'order'>(
+  const choices = <K extends 'theme' | 'language' | 'scope' | 'order'>(
     key: K,
-    label: string,
-    choices: Preferences[K][],
+    options: Preferences[K][],
   ) => (
-    <label class='flex min-h-11 flex-wrap items-center justify-between gap-2 py-1.5'>
-      {label}
-      <select
-        name={key}
-        value={preferences[key]}
-        class='max-w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs'
-        onChange={(event) => change({ [key]: event.currentTarget.value })}
-      >
-        {choices.map((option) => (
-          <option key={option} value={option}>
-            {option === 'en'
-              ? 'English'
-              : option === 'es'
-                ? 'Español'
-                : t(option)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <ChoiceGroup
+      name={key}
+      label={t(key === 'language' ? 'displayLanguage' : key)}
+      value={preferences[key]}
+      options={options}
+      format={(option) =>
+        option === 'en' ? 'English' : option === 'es' ? 'Español' : t(option)
+      }
+      onChange={(value) => change({ [key]: value })}
+    />
   )
   const finishReset = (restore: boolean) => {
     if (restore) change(defaults)
@@ -148,27 +139,8 @@ export function Settings({
       >
         {page.value === 'appearance' && (
           <>
-            <fieldset class='flex flex-wrap items-center justify-between gap-2 py-2'>
-              <legend class='float-start me-3 py-1.5'>{t('theme')}</legend>
-              <div class='flex flex-wrap rounded-lg bg-muted p-1'>
-                {(['system', 'light', 'dark'] as const).map((mode) => (
-                  <label key={mode} class='cursor-pointer'>
-                    <input
-                      type='radio'
-                      name='theme'
-                      value={mode}
-                      checked={preferences.theme === mode}
-                      onChange={() => change({ theme: mode })}
-                      class='peer sr-only'
-                    />
-                    <span class='block rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground peer-checked:bg-background peer-checked:text-foreground peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ring'>
-                      {t(mode)}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            {select('language', t('displayLanguage'), ['auto', 'en', 'es'])}
+            {choices('theme', ['system', 'light', 'dark'])}
+            {choices('language', ['auto', 'en', 'es'])}
             <div class='mt-2 border-t border-border pt-2'>
               {appearanceToggles.map(toggle)}
             </div>
@@ -176,8 +148,8 @@ export function Settings({
         )}
         {page.value === 'searchPrefs' && (
           <>
-            {select('scope', t('scope'), ['all', 'current'])}
-            {select('order', t('order'), ['recent', 'browser'])}
+            {choices('scope', ['all', 'current'])}
+            {choices('order', ['recent', 'browser'])}
             <div class='mt-2 divide-y divide-border border-t border-border'>
               <DomainRules aliases preferences={preferences} change={change} />
               <DomainRules preferences={preferences} change={change} />
@@ -186,10 +158,10 @@ export function Settings({
         )}
         {page.value === 'keyboard' && (
           <>
-            <div class='border-b border-border py-4'>
+            <div class='border-b border-border py-2'>
               <ShortcutEditor
                 shortcuts={shortcuts}
-                onManageShortcuts={onManageShortcuts}
+                shortcutControls={shortcutControls}
               />
             </div>
             {toggle('tabNavigation')}

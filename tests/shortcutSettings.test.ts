@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import browser from 'webextension-polyfill'
-import { openShortcutSettings } from '../src/hooks/useShortcuts'
+import { openShortcutSettings, updateShortcut } from '../src/hooks/useShortcuts'
 
 vi.mock('webextension-polyfill', () => ({
   default: { commands: {}, tabs: { create: vi.fn() } },
@@ -36,4 +36,29 @@ it('offers Safari guidance without opening a Chromium URL', async () => {
   vi.stubGlobal('window', { location: { protocol: 'safari-web-extension:' } })
   expect(await openShortcutSettings()).toBe('safariShortcuts')
   expect(browser.tabs.create).not.toHaveBeenCalled()
+})
+
+it('checks the actual binding after a browser accepts an update', async () => {
+  const update = vi.fn().mockResolvedValue(undefined)
+  const getAll = vi
+    .fn()
+    .mockResolvedValue([{ name: 'quick-switch', shortcut: 'Shift+Alt+Y' }])
+  vi.spyOn(browser, 'commands', 'get').mockReturnValue({
+    ...browser.commands,
+    update,
+    getAll,
+  })
+  const result = await updateShortcut('quickSwitch', 'Alt+Shift+Y', false)
+  expect(update).toHaveBeenCalledWith({
+    name: 'quick-switch',
+    shortcut: 'Alt+Shift+Y',
+  })
+  expect(result.quickSwitch?.key).toBe('Y')
+  await expect(updateShortcut('toggle', 'Alt+J', false)).rejects.toThrow(
+    'Unconfirmed',
+  )
+  expect(update).toHaveBeenLastCalledWith({
+    name: '_execute_action',
+    shortcut: 'Alt+J',
+  })
 })
