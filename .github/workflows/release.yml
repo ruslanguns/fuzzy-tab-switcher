@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       manual_tests:
-        description: Chrome, Firefox and Safari passed manual acceptance
+        description: Chrome and Firefox passed manual acceptance (Safari ships separately)
         type: boolean
         required: true
       covered:

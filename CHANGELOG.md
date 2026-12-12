@@ -1,3 +1,12 @@
+# v1.2.0 (2026-12-12)
+
+## ✨ Features
+
+- feat: add accessible bilingual tab search with combined terms, local activity ranking, private switching, optional sources, and workspace support.
+- feat: add a keyboard command palette with searchable actions, tab filters, customizable shortcuts, and settings.
+- feat: improve quick switching and tab-history handling after tabs are closed or moved.
+- feat: add clearer keyboard navigation, focus preservation, shortcut hints, and tab status indicators.
+
 # v1.1.2 (2025-12-14)
 
 ## 📝 Documentation

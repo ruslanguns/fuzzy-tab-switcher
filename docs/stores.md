@@ -1,6 +1,6 @@
 # Extension releases
 
-Start with the exact commit tested on Chrome, Firefox and Safari. Check Actions capacity before dispatch. [Prepare extension release](../.github/workflows/release.yml) accepts the full SHA and a destination.
+Test Chrome and Firefox on the release commit. The Safari ZIP is an input for the separate Mac build. Test the native extension before submitting it to Apple. Check Actions capacity before dispatch. [Prepare extension release](../.github/workflows/release.yml) accepts the full SHA and a destination.
 
 | Destination | Result |
 | --- | --- |
@@ -41,6 +41,9 @@ Use Node 24, Python 3.10+, GPG and an authenticated GitHub CLI. Replace the samp
 ```sh
 bash scripts/distribute.sh verify 1.1.2
 bash scripts/distribute.sh status 1.1.2
+bash scripts/distribute.sh export 1.2.0
 ```
 
-For a new version, `bash scripts/distribute.sh all VERSION --tested-and-covered` dispatches the release from a clean tested main checkout, waits locally for GitHub publication and submits Safari from the signed ZIP. Chrome and Firefox have separate jobs. To submit Safari alone from an existing published version, replace `all` with `safari`. Apple still reviews the app. No public workflow executes on your Mac.
+With dependencies installed and `APPLE_TEAM_ID` set, `export` builds and checks a new signed installer locally without submitting it. Move the package out of the checkout before release.
+
+For a joint release after all three browsers pass, `bash scripts/distribute.sh all VERSION --tested-and-covered` checks a signed Safari export before dispatching from a clean tested main checkout, waits locally for GitHub publication and submits Safari from the signed ZIP. Chrome and Firefox have separate jobs. To submit Safari alone from an existing published version, replace `all` with `safari`. Apple still reviews the app. No public workflow executes on your Mac.

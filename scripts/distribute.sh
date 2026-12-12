@@ -20,7 +20,16 @@ git -C "$work" fetch -q --depth=1 https://github.com/ruslanguns/ci-templates.git
 git -C "$work" checkout -q --detach "$pin"
 deliver() { MODE="$1" node "$work/publish-extension/run.mjs"; }
 
+export_installer() {
+  [[ $(uname -s) == Darwin && $(node -p "require('./package.json').version") == "$VERSION" ]]
+  : "${APPLE_TEAM_ID:?}"
+  npm run package:safari
+  bash "$work/publish-extension/safari.sh" export \
+    "$PWD/$PREFIX-v$VERSION-safari.zip" "$VERSION" "$1"
+}
+
 case "$mode" in
+  export) export_installer "$PWD/$PREFIX-v$VERSION-safari.pkg"; exit ;;
   status) deliver status; exit ;;
   verify) ;;
   safari|all)
@@ -42,6 +51,7 @@ case "$mode" in
         "safari $VERSION — absent"|"safari $VERSION — draft") ;;
         *) echo 'Resolve the Safari listing before starting a release.' >&2; exit 1 ;;
       esac
+      export_installer "$work/verified.pkg"
       url=$(gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main \
         -f tested_sha="$sha" -f manual_tests=true -f covered=true -f destination=stores)
       echo "$url"
@@ -50,7 +60,7 @@ case "$mode" in
       gh run watch "$id" --repo "$GITHUB_REPOSITORY" --exit-status --interval 15
     fi
     ;;
-  *) echo 'Choose verify, status, safari or all.' >&2; exit 1 ;;
+  *) echo 'Choose verify, status, export, safari or all.' >&2; exit 1 ;;
 esac
 if ! git show-ref --verify --quiet "refs/tags/v$VERSION"; then
   git fetch -q https://github.com/ruslanguns/fuzzy-tab-switcher.git "refs/tags/v$VERSION:refs/tags/v$VERSION"

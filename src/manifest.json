@@ -3,7 +3,7 @@
   "name": "Fuzzy Tab Switcher",
   "default_locale": "en",
   "description": "__MSG_description__",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "Ruslan Gonzalez <ruslanguns@gmail.com>",
   "permissions": ["tabs", "storage"],
   "__chrome__optional_permissions": ["bookmarks", "history", "sessions"],
