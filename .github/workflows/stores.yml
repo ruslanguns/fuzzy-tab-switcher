@@ -1,0 +1,66 @@
+name: Extension stores
+run-name: ${{ inputs.mode }} v${{ inputs.version }} · ${{ inputs.target }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version without v
+        type: string
+        required: true
+      mode:
+        description: Verify files, read store status or submit for review
+        type: choice
+        options: [verify, status, submit]
+        default: verify
+      target:
+        description: Choose one store to retry independently
+        type: choice
+        options: [both, chrome, firefox]
+        default: both
+      covered:
+        description: Runner allowance confirmed
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deliver:
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.covered &&
+      (inputs.mode != 'submit' || vars.STORES_READY == 'true')
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ${{ fromJSON(inputs.target == 'firefox' && '["firefox"]' || inputs.target == 'both' && inputs.mode != 'verify' && '["chrome","firefox"]' || '["chrome"]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment: ${{ matrix.store }}
+    concurrency:
+      group: store-${{ matrix.store }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ruslanguns/ci-templates/setup-js@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+        with:
+          node: '24'
+      - uses: ruslanguns/ci-templates/publish-extension@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+        with:
+          prefix: fuzzy-tab-switcher
+          fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
+          version: ${{ inputs.version }}
+          mode: ${{ inputs.mode }}
+          store: ${{ matrix.store }}
+        env:
+          EXTENSION_PUBLIC_KEY: ${{ secrets.EXTENSION_PUBLIC_KEY }}
+          CONFIRM_VERSION: ${{ inputs.mode == 'submit' && inputs.version || '' }}
+          CHROME_EXTENSION_ID: jgmcieoedphknefjclikaamhenjocjhc
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_JSON: ${{ inputs.mode != 'verify' && matrix.store == 'chrome' && secrets.CHROME_SERVICE_ACCOUNT_JSON || '' }}
+          FIREFOX_ADDON_ID: ruslan-fts@ruso.dev
+          AMO_ISSUER: ${{ inputs.mode != 'verify' && matrix.store == 'firefox' && secrets.AMO_ISSUER || '' }}
+          AMO_SECRET: ${{ inputs.mode != 'verify' && matrix.store == 'firefox' && secrets.AMO_SECRET || '' }}

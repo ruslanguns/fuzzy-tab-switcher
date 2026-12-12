@@ -14,10 +14,11 @@ on:
         description: Runner and storage allowance checked
         type: boolean
         required: true
-      draft:
-        description: Sign and create a GitHub draft after verification
-        type: boolean
-        default: false
+      destination:
+        description: Verify only, create a draft, publish on GitHub or also submit to Chrome and Firefox
+        type: choice
+        options: [verify, draft, github, stores]
+        default: verify
 
 concurrency:
   group: extension-release
@@ -31,55 +32,63 @@ jobs:
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       inputs.tested_sha == github.sha && inputs.manual_tests && inputs.covered
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 5
+    env:
+      STORES_READY: ${{ vars.STORES_READY }}
     outputs:
       version: ${{ steps.source.outputs.version }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/candidate@ae66aa1bd0eff097158f8548adc1f69cb7750752
-      - uses: ruslanguns/ci-templates/plan@ae66aa1bd0eff097158f8548adc1f69cb7750752
+      - uses: ruslanguns/ci-templates/candidate@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
+      - uses: ruslanguns/ci-templates/plan@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
         with:
           runner-minutes: '{"ubuntu-24.04":10}'
-          artifact-mib: 5
-      - uses: ruslanguns/ci-templates/setup-js@ae66aa1bd0eff097158f8548adc1f69cb7750752
+          artifact-mib: 2
+      - uses: ruslanguns/ci-templates/setup-js@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
         with:
           node: '24'
       - id: source
+        env:
+          DESTINATION: ${{ inputs.destination }}
         run: |
+          if [[ "$DESTINATION" == stores && "$STORES_READY" != true ]]; then
+            echo 'Configure store credentials before enabling store delivery.' >&2
+            exit 1
+          fi
           version=$(node -p "require('./package.json').version")
           [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: HUSKY=0 npm ci --no-fund --no-audit
       - run: npm run release && npm run lint:firefox
-      - uses: ruslanguns/ci-templates/webextension@ae66aa1bd0eff097158f8548adc1f69cb7750752
+      - uses: ruslanguns/ci-templates/webextension@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
         id: verified
         with:
           version: ${{ steps.source.outputs.version }}
-          max-mib: 4
+          max-mib: 2
           packages: >-
             {"chrome":{"file":"fuzzy-tab-switcher-v${{ steps.source.outputs.version }}-chrome.zip"},
              "firefox":{"file":"fuzzy-tab-switcher-v${{ steps.source.outputs.version }}-firefox.zip","settings":"gecko"},
              "safari":{"file":"fuzzy-tab-switcher-v${{ steps.source.outputs.version }}-safari.zip","settings":"safari"}}
-      - if: inputs.draft
+      - if: inputs.destination != 'verify'
         env:
           CHECKSUMS: ${{ steps.verified.outputs.checksums }}
         run: |
           mkdir bundle
           cp "$CHECKSUMS" bundle/checksums.txt
           mv fuzzy-tab-switcher-v*.zip bundle/
-      - if: inputs.draft
-        uses: ruslanguns/ci-templates/artifact@ae66aa1bd0eff097158f8548adc1f69cb7750752
+      - if: inputs.destination != 'verify'
+        uses: ruslanguns/ci-templates/artifact@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
         with:
           name: extensions
           path: bundle/*
           max-files: 4
-          max-mib: 5
+          max-mib: 2
 
-  draft:
+  release:
     needs: package
-    if: inputs.draft && github.run_attempt == 1
+    if: inputs.destination != 'verify' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     environment: DEFAULT
@@ -92,7 +101,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: ruslanguns/ci-templates/candidate@ae66aa1bd0eff097158f8548adc1f69cb7750752
+      - uses: ruslanguns/ci-templates/candidate@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
       - name: Check release history
         run: |
           if git show-ref --verify --quiet "refs/tags/$TAG"; then exit 1; fi
@@ -101,14 +110,6 @@ jobs:
         with:
           name: extensions
           path: bundle
-      - uses: ruslanguns/ci-templates/release-manifest@ae66aa1bd0eff097158f8548adc1f69cb7750752
-        with:
-          directory: bundle
-          manifest: checksums.txt
-          expected-files: |
-            fuzzy-tab-switcher-${{ env.TAG }}-chrome.zip
-            fuzzy-tab-switcher-${{ env.TAG }}-firefox.zip
-            fuzzy-tab-switcher-${{ env.TAG }}-safari.zip
       - uses: mikepenz/release-changelog-builder-action@a34a8009a9588bb86b02a873cf592440e96a5da8
         id: notes
         with:
@@ -118,26 +119,26 @@ jobs:
           configuration: .github/release-changelog-config.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: crazy-max/ghaction-import-gpg@e89d40939c28e39f97cf32126055eeae86ba74ec
-        id: signing
+      - uses: ruslanguns/ci-templates/release-extension@1c923c54ce4cf6dfec0fe2cd180e56dba48584bc
         with:
-          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          prefix: fuzzy-tab-switcher
+          version: ${{ needs.package.outputs.version }}
+          fingerprint: '994F16D9E7E32D68818328BB18687CD4DFDC68D4'
+          private-key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
-      - name: Sign, upload and compare the five draft files
+          notes: ${{ steps.notes.outputs.changelog }}
+          publish: ${{ inputs.destination == 'github' || inputs.destination == 'stores' }}
+
+  queue:
+    needs: [package, release]
+    if: inputs.destination == 'stores' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    permissions:
+      actions: write
+    steps:
+      - name: Submit the published version to both stores
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ steps.notes.outputs.changelog }}
-          SIGNER: ${{ steps.signing.outputs.fingerprint }}
-        run: |
-          set -euo pipefail
-          test -n "$SIGNER"
-          gpg --batch --local-user "$SIGNER" --armor --detach-sign bundle/checksums.txt
-          gpg --verify bundle/checksums.txt.asc bundle/checksums.txt
-          printf '%s\n' "$NOTES" > notes.md
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Release $TAG" --notes-file notes.md bundle/*
-          gh release view "$TAG" --json isDraft,targetCommitish,assets > draft.json
-          jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha and (.assets | length == 5)' draft.json
-          for file in bundle/*; do
-            id=$(jq -er --arg name "${file##*/}" '.assets[] | select(.name == $name) | .apiUrl' draft.json)
-            gh api "$id" -H 'Accept: application/octet-stream' | cmp "$file" -
-          done
+          VERSION: ${{ needs.package.outputs.version }}
+        run: gh workflow run stores.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="$VERSION" -f mode=submit -f target=both -f covered=true

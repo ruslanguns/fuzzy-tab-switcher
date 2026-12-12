@@ -1,0 +1,30 @@
+# Extension releases
+
+Start with the exact commit tested on Chrome, Firefox and Safari. Check Actions capacity before dispatch. [Prepare extension release](../.github/workflows/release.yml) accepts the full SHA and a destination.
+
+| Destination | Result |
+| --- | --- |
+| `verify` (default) | Build and validate the three ZIPs. No upload. |
+| `draft` | Sign checksums and compare all five downloaded draft files. |
+| `github` | Publish the verified release and generated notes. |
+| `stores` | Publish on GitHub and dispatch Chrome and Firefox independently. |
+
+The release has ten combined Linux timeout minutes and at most 2 MiB of temporary files for one day. [Store delivery](../.github/workflows/stores.yml) adds up to three Linux minutes per destination. Use its `status` mode to check progress or `submit` for one failed store. Check the original submission first. Store review runs outside Actions.
+
+## One-time setup
+
+- **Chrome** — authorize the service account on the existing listing. In the `chrome` environment set variable `CHROME_PUBLISHER_ID` and secret `CHROME_SERVICE_ACCOUNT_JSON`. The Chrome Web Store also serves Brave.
+- **Firefox** — set `AMO_ISSUER` and `AMO_SECRET` as secrets in `firefox`. Reviewers receive the tagged source. To reproduce, use Node 24, run `npm ci`, then `npm run package:firefox` on Linux with zip installed.
+- **GitHub** — keep the release key in `DEFAULT` and the matching armored public key in `EXTENSION_PUBLIC_KEY`. Test both store lookups with `status` before setting repository variable `STORES_READY=true`.
+- **Safari** — on a trusted Mac configure Xcode signing for your existing app, installer certificate, fastlane and the [App Store Connect API key](https://docs.fastlane.tools/app-store-connect-api/). Export `ASC_KEY_PATH` (absolute fastlane JSON path), `APPLE_TEAM_ID` and `SAFARI_BUNDLE_ID`. Import the trusted public release key into GPG. Verify the app name and identifiers before first use.
+
+## Run from the Mac
+
+Use Node 24, Python 3.10+, GPG and an authenticated GitHub CLI. Replace the sample version with the reviewed release.
+
+```sh
+bash scripts/distribute.sh verify 1.1.2
+bash scripts/distribute.sh status 1.1.2
+```
+
+For a new version, `bash scripts/distribute.sh all VERSION --tested-and-covered` dispatches the release from a clean tested main checkout, waits locally for GitHub publication and submits Safari from the signed ZIP. Chrome and Firefox have separate jobs. To submit Safari alone from an existing published version, replace `all` with `safari`. Apple still reviews the app. No public workflow executes on your Mac.
